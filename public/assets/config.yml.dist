@@ -83,6 +83,7 @@ updateIntervalMs: 30000 # interval in milliseconds, minimum is 1000 (1s). Remove
 services:
   - name: "Applications"
     icon: "fas fa-cloud"
+    collapsed: false # optionally make group collapsable, default state is true/false for new connections
     items:
       - name: "Get started"
         icon: "fa-solid fa-download"
