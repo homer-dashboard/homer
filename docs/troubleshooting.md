@@ -7,20 +7,23 @@ You might be facing a permission issue. First of all, check your container logs 
 ```sh
 $ docker logs homer
 [...]
-Assets directory not writable. Check assets directory permissions & docker user or skip default assets install by setting the INIT_ASSETS env var to 0
+Assets directory not writable, skipping default config install.
+/www/assets is owned by 0:0 and Homer runs as 1000:1000. [...]
 ```
 
-In this case you need to make sure your mounted assets directory have the same GID / UID the container user have (default 1000:1000), and that the read and write permission is granted for the user or the group.
+In this case you need to make sure your mounted assets directory have the same GID / UID the container user have (default 1000:1000), and that the read and write permission is granted for the user or the group. A directory owned by `0:0` usually did not exist on the host before it was mounted with `-v` or a compose `volumes:` entry, so Docker created it, owned by root.
 
 You can either:
 
 - Update your assets directory permissions (ex: `chown -R 1000:1000 /your/assets/folder/`, `chmod -R u+rw /your/assets/folder/`)
-- Change the docker user by using the `--user` arguments with docker cli or `user: 1000:1000` with docker compose.
+- Run the container as the directory owner (printed in the log), with the `--user <uid>:<gid>` argument of the docker cli or `user: <uid>:<gid>` with docker compose.
 
 > [!NOTE]
 >
 > - **Do not** use env var to set the GID / UID of the user running container. Use the Docker `user` option.
 > - **Do not** use 0:0 as a user value, it would be a security risk, and it's not guaranty to work.
+
+If the logs say `/www/assets/config.yml is a directory`, the `config.yml` you mounted did not exist on the host, so Docker created a directory in its place. Create the file on the host, remove the directory, then restart the container.
 
 Check this [thread](https://github.com/homer-dashboard/homer/issues/459) for more information about debugging
 permission issues.
