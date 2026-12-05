@@ -86,10 +86,10 @@
               <a
                 class="tag"
                 :class="item.tagstyle"
-                :href="item.url"
+                :href="item.tagurl || item.url"
                 :target="item.target"
-                tabindex="-1"
-                aria-hidden="true"
+                :tabindex="item.tagurl ? 0 : -1"
+                :aria-hidden="item.tagurl ? 'false' : 'true'"
                 rel="noreferrer"
               >
                 <strong class="tag-text">#{{ item.tag }}</strong>
