@@ -81,16 +81,16 @@ Great if you have a lot of services or a lot of tags!
 ## YAML auto complete with a YAML schema 
 
 A lot of editor support auto completion, see <https://www.schemastore.org/json/>   
-The homer schema is available here: <https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json>
+The homer schema is available here: <https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json>
 
 For example with IntelliJ you can define:
 
 ```yaml
-# $schema: https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json
+# $schema: https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json
 ```
 With VSCode you can define it like this:
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bastienwirtz/homer/main/.schema/config-schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/homer-dashboard/homer/main/.schema/config-schema.json
 ```
 
 ## Remotely edit your config with Code Server
@@ -200,6 +200,18 @@ message:
   title: "Chuck Norris Facts!"
   content: "Message could not be loaded"
 ```
+
+Fields nested deeper are reached with dots, and list items by their position. For example, <https://icanhazdadjoke.com/slack> answers with `{ "attachments": [{ "text": "…" }] }`:
+
+```yml
+message:
+  url: https://icanhazdadjoke.com/slack
+  mapping:
+    content: 'attachments.0.text'
+  title: "Dad joke"
+```
+
+Keep paths in quotes: unquoted, YAML reads a path like `1.0` as the number `1`.
 
 #### `by @JamiePhonic`
 
