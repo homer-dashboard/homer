@@ -410,6 +410,10 @@
       "type": "boolean",
       "description": "Show header, default is true"
     },
+    "navbar": {
+      "type": "boolean",
+      "description": "Show navbar. If not set, it shows unless links is null or false"
+    },
     "hotkey": {
       "$ref": "#/definitions/Hotkey",
       "description": "Define hotkeys, for example for search"

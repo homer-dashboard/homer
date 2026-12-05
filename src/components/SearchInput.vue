@@ -26,7 +26,7 @@ export default {
       default: "/",
     },
   },
-  emits: ["search-open", "search-focus", "search-cancel", "input"],
+  emits: ["search-open", "search-cancel", "input"],
   mounted() {
     this._keyListener = function (event) {
       if (!this.hasFocus() && event.key === this.hotkey) {
@@ -58,7 +58,6 @@ export default {
       this.$emit("search-open", target);
     },
     focus: function () {
-      this.$emit("search-focus");
       this.$nextTick(() => {
         this.$refs.search.focus();
       });

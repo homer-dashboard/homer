@@ -66,6 +66,10 @@ If you serve Homer yourself rather than using the Docker image, you might want t
 - `Cache-Control: no-cache` for everything except `resources/`, which holds the build output. Despite the name, `no-cache` does not disable caching, it requires the browser to check whether its copy is still current.
 - `Cache-Control: public, max-age=31536000, immutable` for `resources/`. Those filenames contain a content hash, so a given name always refers to the same bytes.
 
+## My default layout or theme isn't applied
+
+A theme or layout picked with the navbar toggles that differs from the page's `defaults` is saved in your browser and takes precedence, on every page. To clear it, switch the toggle back to the page's default, or cycle the theme toggle to auto (the half-filled circle), which follows your device until you reload or open a page with a different default theme. A private window shows what a first-time visitor gets.
+
 ## I put my API key into the OpenWeather service and it still isn't working
 
 If you have just made an OpenWeatherMap account and/or a newly-made API key, there is a high chance that you need to wait for it to be activated (often a few hours). If after waiting it still doesn't work, make sure to check the location you have provided since it may be an invalid location.
@@ -97,6 +101,18 @@ Every card moved onto a shared layout, so a few selectors no longer match:
 - The status dot animation is named `status-pulse`.
 
 `.card:hover` still matches, so hover rules keyed on the card itself keep working.
+
+## My custom stylesheet stopped styling the navbar on small screens
+
+Below 1024px, the theme, layout and search tools stay on the bar, and the menu holds only the links:
+
+- `.navbar-burger` is gone. The menu button is a `.navbar-item` inside `.navbar-brand`, showing `fa-ellipsis-vertical`, or `fa-angle-up` while the menu is open.
+- `.navbar-menu` no longer draws a box (it uses `display: contents`), so background, shadow and padding rules on it have no effect. The links sit in `.navbar-start`, shown only while the menu is open.
+- The tools no longer carry the `is-inline-block-mobile` helper.
+
+On desktop, `.navbar-start` now clips links that don't fit, so effects reaching outside a link, such as a shadow, are cut off at its edges.
+
+If your stylesheet only hid the navbar, set `navbar: false` instead.
 
 ## I cannot select card text, and some tooltips stopped appearing
 

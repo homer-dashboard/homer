@@ -26,6 +26,7 @@ logo: "assets/logo.png"
 # icon: "fas fa-skull-crossbones"
 
 header: true # Set to false to hide the header
+navbar: true # Set to false to hide the navbar
 # Optional: Different hotkey for search, defaults to "/"
 # hotkey:
 #   search: "Shift"
@@ -44,6 +45,8 @@ proxy:
 
 
 # Set the default layout and color scheme
+# A theme or layout picked with the navbar toggles that differs from these defaults is saved in the browser
+# and takes precedence. Switching back to the default, or the theme to auto, clears that choice.
 defaults:
   layout: columns # Either 'columns', or 'list'
   colorTheme: auto # One of 'auto', 'light', or 'dark'
@@ -121,6 +124,7 @@ links:
     icon: "fas fa-book"
     url: "https://github.com/homer-dashboard/homer"
   # this will link to a second homer page that will load config from page2.yml and keep default config values as in config.yml file
+  # its `defaults` override the ones in config.yml, key by key
   # see url field and assets/page.yml used in this example:
   - name: "Second Page"
     icon: "fas fa-file-alt"

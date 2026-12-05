@@ -15,8 +15,8 @@
       <section v-if="config.header" class="first-line">
         <div v-cloak class="container">
           <div class="logo">
-            <a href="#">
-              <img v-if="config.logo" :src="config.logo" alt="dashboard logo" />
+            <a v-if="config.logo" href="#">
+              <img :src="config.logo" alt="dashboard logo" />
             </a>
             <i v-if="config.icon" :class="config.icon"></i>
           </div>
@@ -28,6 +28,7 @@
       </section>
 
       <Navbar
+        v-show="showNavbar"
         :open="showMenu"
         :links="config.links"
         @navbar-toggle="showMenu = !showMenu"
@@ -46,10 +47,10 @@
         />
 
         <SearchInput
-          class="navbar-item is-inline-block-mobile"
+          v-if="showNavbar"
+          class="navbar-item"
           :hotkey="searchHotkey()"
           @input="filterServices($event)"
-          @search-focus="showMenu = true"
           @search-open="navigateToFirstService"
           @search-cancel="filterServices()"
         />
@@ -154,6 +155,9 @@ export default {
     configurationNeeded: function () {
       return (this.loaded && !this.services) || this.configNotFound;
     },
+    showNavbar: function () {
+      return this.config.navbar ?? Boolean(this.config.links);
+    },
   },
   created: async function () {
     this.buildDashboard();
@@ -171,6 +175,7 @@ export default {
       }
     },
     buildDashboard: async function () {
+      this.showMenu = false;
       const defaults = parse(defaultConfig);
       let config;
       try {
@@ -181,7 +186,9 @@ export default {
           let pageConfig = await this.getConfig(
             `assets/${this.currentPage}.yml`,
           );
-          config = Object.assign(config, pageConfig);
+          config = Object.assign(config, pageConfig, {
+            defaults: { ...config.defaults, ...pageConfig.defaults },
+          });
         }
       } catch (error) {
         console.log(error);
