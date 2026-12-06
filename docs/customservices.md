@@ -502,26 +502,18 @@ Requires Memos 26.10 or later. Older versions use a different API, and the card 
 
 ## Minecraft
 
-Displays the status of a Minecraft server using mcsrvstat.us.
+Displays the status of a Minecraft server, with its software, version, player count and icon, using the [mcsrvstat.us](https://mcsrvstat.us/) API.
 
 ```yaml
 - name: "Minecraft"
-  host: "SERVER_IP:PORT"
-  url: "https://minecraft.net"
+  type: "Minecraft"
   logo: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/minecraft.svg"
-  useServerIcon: true
-  type: Minecraft
+  host: "mc.example.com" # The address you join with in Minecraft.
+  url: https://my-service.url # Optional: the card's link, such as the server's website or a dashboard like Plan.
+  useServerIcon: true # Optional: set to false to keep `logo` instead of the server's own icon.
 ```
 
-Shows the server type, version, current online player count and server icon.
-
-This component uses the API from https://mcsrvstat.us/ to retrieve server information.
-
-You can use 'url' to insert a link to your server's website or dashboard such as 'Plan' or anything else you like.
-
-Enter the 'IP:PORT' of your chosen server in the 'host' field, you can also use its domain name, such as 'mc.hypixel.net'.
-
-'useServerIcon' is Optional: set to false to keep 'logo' instead of the server icon
+The card sends the server address to mcsrvstat.us, a third-party service that caches each result for 5 minutes. It ignores `proxy`, `headers` and `useCredentials`, which a public API rejects. For a Bedrock server, set `endpoint: https://api.mcsrvstat.us/bedrock/3`; any other API that answers in the same format works too. Player counts are the ones the server reports, so some large networks show unusual numbers.
 
 ## Mylar
 
