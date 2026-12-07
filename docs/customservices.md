@@ -39,6 +39,7 @@ Available services are located in `src/components/`:
 - [Memos](#memos)
 - [Miniflux](#miniflux)
 - [Mylar](#mylar)
+- [Navidrome](#navidrome)
 - [NetAlertx](#netalertx)
 - [Nextcloud](#nextcloud)
 - [OctoPrint / Moonraker](#octoprintmoonraker)
@@ -208,7 +209,7 @@ The `libraryType` configuration let you choose which stats to show.
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  libraryType: "music" # Choose which stats to show. Can be one of: music, series or movies.
+  libraryType: "music" # Choose which stats to show. Can be one of: music, series or movies, or a list such as ["movies", "series"].
   # legacyAuth: false # (Optional) Force the authorization scheme. Auto-detected from the server version by default.
 ```
 
@@ -298,7 +299,7 @@ Displays the number of outstanding messages and system health status.
 - name: "Gotify"
   type: "Gotify"
   url: https://my-service.url
-  apikey: "<---insert-client-token-here--->"
+  apikey: "<---insert-client-token-here--->" # Optional: without it, only the health status is shown.
 ```
 
 **API Token**: Use a **client token** (not an app token).
@@ -530,6 +531,21 @@ Displays the number of unread articles from your Miniflux RSS reader.
 
 **API Key**: Generate an API key in Miniflux web interface under **Settings > API Keys > Create a new API key**
 
+## Navidrome
+
+Displays the number of tracks on a [Navidrome](https://www.navidrome.org/) server and when it last scanned them, with a `scanning` status while a scan runs.
+
+**API key**: requires Navidrome 0.65.0 or later. In Navidrome, open **Players & API keys**, create a player for Homer, click **Generate API key** and copy the key before saving.
+
+```yaml
+- name: "Navidrome"
+  type: "Navidrome"
+  logo: "assets/tools/sample.png"
+  url: https://my-navidrome.url
+  apikey: "<---your-api-key--->"
+  hide: [] # Optional: hides "tracks".
+```
+
 ## NetAlertx
 
 Displays network monitoring stats (connected devices, alerts, network activity) from your NetAlertx server.
@@ -689,7 +705,7 @@ Displays info about your local PiHole instance right on your Homer dashboard.
 ## Ping
 
 Checks if the target link is available and displays the round trip time (RTT) of the request.
-By default the HEAD method is used but it can be configured to use GET using the optional `method` property.
+By default the HEAD method is used but it can be configured to use GET or OPTIONS using the optional `method` property.
 Optionally, use `successCodes` to define which HTTP response status codes should be considered as available status.
 
 ```yaml
