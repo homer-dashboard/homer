@@ -39,6 +39,7 @@ Available services are located in `src/components/`:
 - [Memos](#memos)
 - [Miniflux](#miniflux)
 - [Mylar](#mylar)
+- [Navidrome](#navidrome)
 - [NetAlertx](#netalertx)
 - [Nextcloud](#nextcloud)
 - [OctoPrint / Moonraker](#octoprintmoonraker)
@@ -529,6 +530,21 @@ Displays the number of unread articles from your Miniflux RSS reader.
 ```
 
 **API Key**: Generate an API key in Miniflux web interface under **Settings > API Keys > Create a new API key**
+
+## Navidrome
+
+Displays the number of tracks on a [Navidrome](https://www.navidrome.org/) server and when it last scanned them, with a `scanning` status while a scan runs.
+
+**API key**: requires Navidrome 0.65.0 or later. In Navidrome, open **Players & API keys**, create a player for Homer, click **Generate API key** and copy the key before saving.
+
+```yaml
+- name: "Navidrome"
+  type: "Navidrome"
+  logo: "assets/tools/sample.png"
+  url: https://my-navidrome.url
+  apikey: "<---your-api-key--->"
+  hide: [] # Optional: hides "tracks".
+```
 
 ## NetAlertx
 
