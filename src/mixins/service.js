@@ -81,11 +81,17 @@ export default {
         tone: "danger",
       };
     },
+    optional(request) {
+      return request.catch((e) => {
+        console.warn(e);
+        return null;
+      });
+    },
     fetch: function (path, init, json = true) {
       const options = fetchOptions({
         proxy: this.proxy,
         item: this.item,
-        init,
+        init: { cache: "no-cache", ...init },
       });
 
       if (path.startsWith("/")) {
