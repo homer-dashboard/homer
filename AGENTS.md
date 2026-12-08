@@ -48,6 +48,7 @@ Services support automatic data refreshing using a centralized scheduler system 
 `updateIntervalMs: 30000` - Set default interval for all services (30 seconds)
 
 #### Service Configuration
+
 - **Service-specific interval**: `updateIntervalMs: 10000` - Override global default
 - **Disable per service**: `updateIntervalMs: false` (or `0`) - Disable for specific service
 - **Use global default**: Omit `updateIntervalMs` to use global setting
@@ -97,6 +98,7 @@ When creating mock data for service components testing:
 - Always read existing mock files first to understand current structure before making changes
 
 **Example**: For `AdGuardHome.vue`:
+
 - API calls: `/control/status`, `/control/stats`
 - Mock files: `dummy-data/adguardhome/control/status`, `dummy-data/adguardhome/control/stats`
 

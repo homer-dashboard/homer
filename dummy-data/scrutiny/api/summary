@@ -38,7 +38,7 @@
         "device": {
           "wwn": "0x5000cca264eb01d8",
           "device_name": "Western Digital WD Blue 2TB",
-          "device_uuid": "WWN-0x5000cca264eb01d8", 
+          "device_uuid": "WWN-0x5000cca264eb01d8",
           "device_serial_id": "WD-WCC4N7DS2468",
           "device_label": "",
           "manufacture": "Western Digital",
