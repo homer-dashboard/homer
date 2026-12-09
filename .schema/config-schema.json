@@ -464,7 +464,7 @@
       "description": "Default refresh interval in milliseconds for every smart card that supports it, minimum 1000. Remove or set to 0 to disable. Can be overriden per item"
     },
     "columns": {
-      "type": "string",
+      "type": ["string", "integer"],
       "description": "'auto' or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)",
       "format": "integer"
     },
