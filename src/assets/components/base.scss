@@ -143,6 +143,7 @@
         .logo {
           float: left;
           i {
+            box-sizing: content-box;
             vertical-align: top;
             padding: 8px 15px;
             margin-inline-start: -15px;
