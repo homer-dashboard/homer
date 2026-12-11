@@ -11,9 +11,15 @@ import resolveMock from "./dummy-data/resolve.js";
 
 const { version } = pkg;
 
-const DEMO_CONFIG = fileURLToPath(
-  new URL("./dummy-data/demo.yml", import.meta.url),
-);
+const DEMO_DIR = fileURLToPath(new URL("./dummy-data/", import.meta.url));
+
+function demoConfigFile(mode, pathname) {
+  const page =
+    mode === "demo" && pathname?.match(/^\/assets\/([\w-]+)\.yml$/)?.[1];
+  if (!page) return null;
+  const file = `${DEMO_DIR}${page === "config" ? "demo" : `demo-${page}`}.yml`;
+  return fs.existsSync(file) ? file : null;
+}
 
 function writeVersionPlugin() {
   return {
@@ -29,7 +35,7 @@ function dummyDataPlugin(mode) {
   const serve = ({ middlewares }) => {
     middlewares.use(async (req, res, next) => {
       const pathname = req.url?.split("?")[0];
-      const demoConfig = mode === "demo" && pathname === "/assets/config.yml";
+      const demoConfig = demoConfigFile(mode, pathname);
       const mock =
         pathname === "/dummy-data" || pathname?.startsWith("/dummy-data/");
       if (!demoConfig && !mock) {
@@ -38,12 +44,13 @@ function dummyDataPlugin(mode) {
       }
       try {
         if (demoConfig) {
-          res.end(fs.readFileSync(DEMO_CONFIG));
+          res.end(fs.readFileSync(demoConfig));
           return;
         }
         const body = await text(req);
         const file = resolveMock(req.url, { method: req.method, body });
         res.statusCode = file ? 200 : 404;
+        if (file?.endsWith(".css")) res.setHeader("Content-Type", "text/css");
         res.end(file ? fs.readFileSync(file) : "");
       } catch (error) {
         next(error);

@@ -1,7 +1,40 @@
 ---
 title: "Homer demo"
 subtitle: "Every smart card, on mock data"
-footer: false
+documentTitle: "Homer demo"
+logo: "logo.png"
+footer: '<p>Homer demo: every card runs on <a href="https://github.com/homer-dashboard/homer/tree/main/dummy-data">mock data</a>.</p>'
+columns: "3"
+
+defaults:
+  layout: columns
+  colorTheme: auto
+  iconWidth: auto
+
+message:
+  url: "/dummy-data/message/motd"
+  mapping:
+    title: "data.title"
+    style: "data.style"
+    content: "data.items.0.text"
+  refreshInterval: 60000
+  headers:
+    X-Demo: "message"
+  icon: "fas fa-bullhorn"
+  title: "Demo message"
+  content: "Shown until the remote message loads."
+
+links:
+  - name: "Features"
+    icon: "fas fa-list-check"
+    url: "#features"
+  - name: "Minimal"
+    icon: "fas fa-eye-slash"
+    url: "#minimal"
+  - name: "Homer on GitHub"
+    icon: "fab fa-github"
+    url: "https://github.com/homer-dashboard/homer"
+    target: "_blank"
 
 services:
   - name: "Media"

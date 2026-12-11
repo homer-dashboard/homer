@@ -8,7 +8,7 @@ This directory holds sample API responses, so smart cards can be developed and t
 pnpm demo
 ```
 
-This starts the development server with `demo.yml` as the configuration.
+This starts the development server with `demo.yml` as the configuration. Its navbar links to two more pages: `#features` (`demo-features.yml`, which loads `external/features.yml`) covers every option outside the smart cards, and `#minimal` (`demo-minimal.yml`) hides the header, navbar and footer.
 
 ## How to add a new services sample
 
