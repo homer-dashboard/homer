@@ -61,7 +61,7 @@ export default {
       default: null,
     },
     columns: {
-      type: String,
+      type: [String, Number],
       required: true,
     },
     groupIndex: {
