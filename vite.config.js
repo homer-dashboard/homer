@@ -40,8 +40,13 @@ export default defineConfig({
             // Remove query parameters from URL to get the actual file path
             const urlWithoutQuery = req.url.split("?")[0];
             const filePath = path.join(process.cwd(), urlWithoutQuery);
+            const mockRoot = path.join(process.cwd(), "dummy-data");
 
-            if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+            if (
+              filePath.startsWith(mockRoot + path.sep) &&
+              fs.existsSync(filePath) &&
+              fs.statSync(filePath).isFile()
+            ) {
               res.end(fs.readFileSync(filePath, "utf8"));
               return;
             }
