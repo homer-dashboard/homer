@@ -8,7 +8,6 @@ This file provides guidance to AI Agents when working with code in this reposito
 pnpm install      # Install dependencies (PNPM enforced via packageManager)
 pnpm dev          # Start development server on http://localhost:5173
 pnpm demo         # Start development server with every smart card on dummy-data (dummy-data/demo.yml)
-pnpm mock         # Start mock API server for testing service integrations
 pnpm build        # Build for production
 pnpm preview      # Preview production build
 pnpm lint         # Run ESLint with auto-fix
@@ -92,7 +91,7 @@ When creating mock data for service components testing:
 - Files contain JSON responses (no file extension needed)
 - An endpoint ending in `/`, or a path other mocks nest under, is a directory holding an `index.html` (e.g. `linkding/api/bookmarks/index.html`)
 - An XML-RPC call is served from `<path>/<methodName>` (e.g. `rtorrent/RPC2/download_list`)
-- `pnpm demo` serves `dummy-data/` on the same origin as the app; `pnpm mock` serves it on its own port, for `GET` requests only
+- `pnpm dev` and `pnpm demo` serve `dummy-data/` at `/dummy-data/`, on the same origin as the app
 - Each component gets isolated directory to prevent API path conflicts
 - When updating existing mocks, preserve existing data and only add missing fields required by the component
 - Always read existing mock files first to understand current structure before making changes

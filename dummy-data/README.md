@@ -25,4 +25,4 @@ mkdir pihole
 curl http://my-pihole.me/admin/api.php -o pihole/api.php # /admin is omitted because for PiHole, the implementation expect it to be in the base url (`url` or `endpoint` property)
 ```
 
-`pnpm mock` still serves this directory on its own port for `GET` requests, for configurations that point at it.
+`pnpm dev` also serves this directory at `/dummy-data/`, for configurations that point at it.
