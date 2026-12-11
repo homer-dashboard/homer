@@ -16,7 +16,7 @@ This starts the development server with `demo.yml` as the configuration. Its nav
 - save the api output in a file named after the service endpoint.
 - an endpoint ending in `/`, or a path other samples nest under, is a directory holding an `index.html`.
 - an XML-RPC call is served from `<path>/<methodName>` (see `rtorrent/RPC2/`).
-- add the card to `demo.yml`.
+- add the card to `demo.yml`, not to `public/assets/config-demo.yml.dist`: that is the public demo, a hand-picked showcase.
 
 Example:
 

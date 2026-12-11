@@ -95,6 +95,7 @@ When creating mock data for service components testing:
 - Each component gets isolated directory to prevent API path conflicts
 - When updating existing mocks, preserve existing data and only add missing fields required by the component
 - Always read existing mock files first to understand current structure before making changes
+- New cards go in `dummy-data/demo.yml` only: `public/assets/config-demo.yml.dist` is the public demo, a hand-picked showcase
 
 **Example**: For `AdGuardHome.vue`:
 
