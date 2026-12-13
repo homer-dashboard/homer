@@ -168,7 +168,7 @@ services:
             url: "https://www.reddit.com/r/selfhosted/wiki/"
             icon: "fas fa-book" # optional
             target: "_blank" # optional
-            color: "#4285f4" # optional, overrides the default pill background
+            # color: "#e8f0fe" # optional pill background, the text keeps the theme's link color
       - name: "Another one"
         logo: "assets/tools/sample2.png"
         subtitle: "Another application"
