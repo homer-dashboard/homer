@@ -7,6 +7,7 @@ import service from "@/mixins/service.js";
 
 const MCSRVSTAT_API = "https://api.mcsrvstat.us/3";
 
+// card-contract: off fetch -- a third-party public API, which rejects the proxy credentials and headers
 export default {
   name: "Minecraft",
   mixins: [service],
