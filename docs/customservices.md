@@ -505,7 +505,7 @@ Requires Memos 26.10 or later. Older versions use a different API, and the card 
 
 ## Minecraft
 
-Displays the status of a Minecraft server, with its software, version, player count and icon, using the [mcsrvstat.us](https://mcsrvstat.us/) API.
+Displays the status of a Minecraft server, with its player count, software, version and icon, using the [mcsrvstat.us](https://mcsrvstat.us/) API.
 
 ```yaml
 - name: "Minecraft"

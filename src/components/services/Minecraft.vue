@@ -30,9 +30,9 @@ export default {
       }
       const { software, version, players } = this.server;
       return [
+        `${players?.online ?? 0}/${players?.max ?? 0} players`,
         software,
         version,
-        `${players?.online ?? 0}/${players?.max ?? 0} players`,
       ]
         .filter(Boolean)
         .join(" | ");
