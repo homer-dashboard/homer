@@ -23,9 +23,31 @@ export default {
     animate: false,
   }),
   methods: {
-    copy() {
-      navigator.clipboard.writeText(this.item.clipboard);
+    async copy() {
+      const text = this.item.clipboard;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // navigator.clipboard only exists in a secure context, so it is
+        // undefined on a dashboard served over plain http on the LAN.
+        this.copyWithTextarea(text);
+      }
       this.animate = true;
+    },
+    copyWithTextarea(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+      } finally {
+        textarea.remove();
+      }
     },
   },
 };
