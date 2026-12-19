@@ -20,6 +20,7 @@ Available services are located in `src/components/`:
 - [Docuseal](#docuseal)
 - [Docker Socket Proxy](#docker-socket-proxy)
 - [Emby / Jellyfin](#emby--jellyfin)
+- [EVCC](#evcc)
 - [FreshRSS](#freshrss)
 - [Gatus](#gatus)
 - [Gitea / Forgejo](#gitea--forgejo)
@@ -217,6 +218,24 @@ The `libraryType` configuration let you choose which stats to show.
 ```
 
 Jellyfin 12 disables legacy authorization on upgrade, which stops the `X-Emby-Token` header this card sends by default from being accepted. The card detects the server version and sends `Authorization: MediaBrowser Token="..."` instead, which works on every Jellyfin release. Emby is unaffected and keeps the default. Set `legacyAuth` to override that detection on a server configured to accept only one of them.
+
+## EVCC
+
+Displays power data from [EVCC](https://evcc.io/). The subtitle shows solar (PV), home, battery (negative while charging) and grid power (negative while exporting), then the grid's CO₂ intensity when EVCC returns a numeric `tariffCo2` value. CO₂ appears automatically; make sure `"co2"` is not in `hide`. Values that don't fit end with "…". The badge shows the battery's state of charge.
+
+```yaml
+- name: "EVCC"
+  type: "Evcc"
+  icon: "fas fa-solar-panel"
+  url: https://evcc.example.com # Card link and API base URL
+  # endpoint: https://evcc-api.example.com # Optional: use a different API base URL
+  useCredentials: false # Optional: EVCC cross-origin requests should not send credentials
+  hide: [] # Optional: keys to hide: "pv", "home", "battery", "grid", "co2", "soc", "serverError"
+  kilowattConversionThreshold: 1000 # Optional (default: 1000): minimum W displayed as kW
+  updateIntervalMs: 30000 # Optional: refresh interval in milliseconds; false or 0 disables refresh
+```
+
+Since 0.320.0, EVCC's API sends no CORS headers, so Homer can only read it from the same origin, or through a reverse proxy that adds an `Access-Control-Allow-Origin` header. If EVCC is on another origin, leave `useCredentials` off (set it to `false` if `proxy.useCredentials` is on), and don't set `headers` on this item or in `proxy`; EVCC rejects credentials and custom headers.
 
 ## FreshRSS
 
