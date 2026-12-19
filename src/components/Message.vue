@@ -19,7 +19,7 @@
 <script>
 import fetchOptions from "@/utils/fetchOptions.js";
 import sanitizeHtml from "@/utils/sanitizeHtml.js";
-import readJsonField from "@/utils/readJsonField.js";
+import { readJsonField } from "@/utils/json.js";
 
 export default {
   name: "Message",
