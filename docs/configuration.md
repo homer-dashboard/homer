@@ -7,7 +7,7 @@ copied into the config file.
 > [!NOTE]  
 > On docker installations, the sample configuration is automatically installed when no configuration is found **if**
 > the configuration directory is writable to the docker user. If no configuration has been installed, check your
-> container logs and your mounted configuration directory ownership & permissions  
+> container logs and your mounted configuration directory ownership & permissions
 
 ```yaml
 ---
@@ -17,6 +17,12 @@ copied into the config file.
 # Optional: Use external configuration file.
 # Using this will ignore remaining config in this file
 # externalConfig: https://example.com/server-luci/config.yaml
+# Or, to send credentials or headers with it (the `proxy` settings below don't apply):
+# externalConfig:
+#   url: https://example.com/server-luci/config.yaml
+#   useCredentials: true
+#   headers:
+#     Authorization: "Bearer <token>"
 
 title: "App dashboard"
 subtitle: "Homer"
@@ -25,7 +31,14 @@ logo: "assets/logo.png"
 # Alternatively a fa icon can be provided:
 # icon: "fas fa-skull-crossbones"
 
+# Optional: Provide different logos for light and dark themes.
+# If only one is set, it's used in both themes.
+# logo:
+#   light: "assets/logo-light.png"
+#   dark: "assets/logo-dark.png"
+
 header: true # Set to false to hide the header
+navbar: true # Set to false to hide the navbar
 # Optional: Different hotkey for search, defaults to "/"
 # hotkey:
 #   search: "Shift"
@@ -33,17 +46,23 @@ footer: '<p>Created with <span class="has-text-danger">❤️</span> with <a hre
 
 columns: "3" # "auto" or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)
 connectivityCheck: true # whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example).
-                        # You should set it to true when using an authentication proxy, it also reloads the page when a redirection is detected when checking connectivity.
+                        # You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403.
+# Optional: change how often it checks, see "Connectivity checks" below.
+# connectivityCheck:
+#   enabled: true
+#   updateIntervalMs: 60000 # interval in milliseconds while online, minimum is 1000 (1s). Set to 0 to disable the timed check.
 
 # Optional: Proxy / hosting option
 proxy:
-  useCredentials: false # send cookies & authorization headers when fetching service specific data. Set to `true` if you use an authentication proxy. Can be overrided on service level. 
+  useCredentials: false # send cookies & authorization headers when fetching service specific data. Set to `true` if you use an authentication proxy. Can be overrided on service level.
   headers: # send custom headers when fetching service specific data. Can also be set on a service level.
     Test: "Example"
     Test1: "Example1"
 
 
 # Set the default layout and color scheme
+# A theme or layout picked with the navbar toggles that differs from these defaults is saved in the browser
+# and takes precedence. Switching back to the default, or the theme to auto, clears that choice.
 defaults:
   layout: columns # Either 'columns', or 'list'
   colorTheme: auto # One of 'auto', 'light', or 'dark'
@@ -92,11 +111,15 @@ colors:
 
 # Optional message
 message:
-  # url: "https://<my-api-endpoint>" # Can fetch information from an endpoint to override value below.
+  # url: "https://<my-api-endpoint>" # Can fetch information from an endpoint to override value below. HTML it returns is sanitized.
   # mapping: # allows to map fields from the remote format to the one expected by Homer
   #   title: 'id' # use value from field 'id' as title
   #   content: 'value' # value from field 'value' as content
   # refreshInterval: 10000 # Optional: time interval to refresh message
+  # useCredentials: true # Optional: send cookies & authorization headers with the request. The `proxy` settings don't apply to the message.
+  # headers: # Optional: send custom headers with the request.
+  #   Authorization: "Bearer <token>"
+  # sanitize: false # Discouraged: renders the returned HTML as is, so whoever controls the endpoint can run code on your dashboard.
   #
   # Real example using chucknorris.io for showing Chuck Norris facts as messages:
   # url: https://api.chucknorris.io/jokes/random
@@ -121,6 +144,7 @@ links:
     icon: "fas fa-book"
     url: "https://github.com/homer-dashboard/homer"
   # this will link to a second homer page that will load config from page2.yml and keep default config values as in config.yml file
+  # its `defaults` override the ones in config.yml, key by key
   # see url field and assets/page.yml used in this example:
   - name: "Second Page"
     icon: "fas fa-file-alt"
@@ -137,12 +161,16 @@ services:
     icon: "fas fa-code-branch"
     # A path to an image can also be provided. Note that icon take precedence if both icon and logo are set.
     # logo: "path/to/logo"
-    # class: "highlight-purple" # Optional css class to add on the service group. 
+    # class: "highlight-purple" # Optional css class to add on the service group.
     items:
       - name: "Awesome app"
         logo: "assets/tools/sample.png"
         # Alternatively a fa icon can be provided. Note that icon take precedence if both icon and logo are set.
         # icon: "fab fa-jenkins"
+        # Provide different logos for light and dark themes:
+        # logo:
+        #   light: "assets/tools/sample-light.png"
+        #   dark: "assets/tools/sample-dark.png"
         subtitle: "Bookmark example"
         tag: "app"
         keywords: "self hosted reddit" # optional keyword used for searching purpose
@@ -154,7 +182,8 @@ services:
             url: "https://www.reddit.com/r/selfhosted/wiki/"
             icon: "fas fa-book" # optional
             target: "_blank" # optional
-            color: "#4285f4" # optional, overrides the default pill background
+            # color: "#e8f0fe" # optional pill background, the text keeps the theme's link color
+            # color: { light: "#e8f0fe", dark: "#2b3a55" } # or one per theme, like logo
       - name: "Another one"
         logo: "assets/tools/sample2.png"
         subtitle: "Another application"
@@ -174,6 +203,7 @@ services:
         target: "_blank" # optional html a tag target attribute
         # class: "green" # optional custom CSS class for card, useful with custom stylesheet
         # background: red # optional color for card to set color directly without custom stylesheet
+        # background: { light: "#f5f5f5", dark: "#2b2b2b" } # or one per theme, like logo
 ```
 
 View **[smart cards](customservices.md)** for details about all available cards (like `PiHole`) and how to configure them.
@@ -193,10 +223,22 @@ Empty values (either in `config.yml` or the endpoint data) will hide the element
 
 ## Connectivity checks
 
-As a webapp (PWA) the dashboard can still be displayed when your homer server is offline.
-The connectivity checker periodically sends a HEAD request bypassing the PWA cache to the dashboard page to make sure it's still reachable.
+When Homer can't reach its server, or gets an error from it, it shows a "Network unreachable" message, so you know when your VPN or SSH tunnel is down. A dashboard that's already open stays visible below the message.
 
-It can be useful when you access your dashboard through a VPN or ssh tunnel for example, to know if your connection is up. It also helps when using an authentication proxy, it will reload the page if the authentication expires (when a redirect is send in response to the HEAD request).
+Each page's configuration is loaded from the server, so opening Homer, reloading it or switching page while the server is unreachable shows "Error loading configuration" instead. Served over HTTPS, Homer is cached in your browser as a PWA, so it opens without a connection, but its configuration isn't cached.
+
+Homer checks when it loads, when a configuration fails to load, when your network drops or comes back, and when you click retry. It also checks every minute, or every 10 seconds while the server is unreachable. This timer pauses while the tab is hidden. When you come back, Homer checks right away if a check is due, and otherwise waits out the rest of the interval. Each check sends a `HEAD` request to the dashboard page, bypassing the caches, and waits up to 10 seconds for an answer. Once the server answers again, the message goes away and the cards reload. If the configuration couldn't load, Homer loads it then.
+
+To change how often it checks, use the long form:
+
+```yaml
+connectivityCheck:
+  updateIntervalMs: 10000 # every 10 seconds
+```
+
+Set `updateIntervalMs` to `0` or `false` to stop the timed check. Homer still checks on the other occasions above, and still retries every 10 seconds while the server is unreachable. `enabled: false` turns the check off, like `connectivityCheck: false`.
+
+Behind an authentication proxy, Homer reloads the page when the check is redirected or answered with a `401` or `403`, so the proxy can ask you to log in again.
 
 ## Style Options
 

@@ -105,25 +105,15 @@
       "additionalProperties": false,
       "properties": {
         "layout": {
-          "enum": [
-            "columns",
-            "list"
-          ],
+          "enum": ["columns", "list"],
           "description": "Layout of the dashboard, either 'columns' or 'list'"
         },
         "colorTheme": {
-          "enum": [
-            "auto",
-            "light",
-            "dark"
-          ],
+          "enum": ["auto", "light", "dark"],
           "description": "One of 'auto', 'light', or 'dark'"
         },
         "iconWidth": {
-          "enum": [
-            "auto",
-            "fixed"
-          ],
+          "enum": ["auto", "fixed"],
           "description": "Icon width, either 'auto' (default, each icon keeps its natural width) or 'fixed' (the Font Awesome 7 look, every icon gets the same width)"
         }
       },
@@ -138,9 +128,22 @@
           "description": "hotkey for search, e.g. Shift"
         }
       },
-      "required": [
-        "search"
-      ]
+      "required": ["search"]
+    },
+    "ThemeVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "light": {
+          "type": "string",
+          "description": "Value for the light theme"
+        },
+        "dark": {
+          "type": "string",
+          "description": "Value for the dark theme"
+        }
+      }
     },
     "Link": {
       "type": "object",
@@ -163,9 +166,7 @@
           "description": "html tag target attribute like _blank for a new page"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "Link"
     },
     "Message": {
@@ -199,6 +200,18 @@
         "content": {
           "type": "string",
           "description": "HTML content for the message box"
+        },
+        "useCredentials": {
+          "type": "boolean",
+          "description": "Send cookies & authorization headers when fetching the message url. The global proxy settings don't apply to the message."
+        },
+        "headers": {
+          "$ref": "#/definitions/Headers",
+          "description": "Send custom headers when fetching the message url."
+        },
+        "sanitize": {
+          "type": "boolean",
+          "description": "Sanitize the HTML returned by the message url (default: true). Setting it to false is discouraged: whoever controls the endpoint can then run code on your dashboard."
         }
       },
       "title": "Messagebox"
@@ -206,7 +219,8 @@
     "Mapping": {
       "type": "object",
       "additionalProperties": true,
-      "title": "Mapping"
+      "title": "Mapping",
+      "description": "Where to read each message field in the response: a field name, or a path with dots for nested fields and positions for list items ('data.text', '0.text')"
     },
     "Proxy": {
       "type": "object",
@@ -241,7 +255,10 @@
           "description": "Fontawesome icon for the service"
         },
         "logo": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "A path to an image can also be provided. Note that icon take precedence if both icon and logo are set."
         },
         "class": {
@@ -255,9 +272,7 @@
           }
         }
       },
-      "required": [
-        "items"
-      ],
+      "required": ["items"],
       "title": "Service"
     },
     "Item": {
@@ -268,7 +283,10 @@
           "type": "string"
         },
         "logo": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "Path to a logo. Alternatively a fa icon can be provided"
         },
         "icon": {
@@ -307,7 +325,10 @@
           "description": "Optional css class to add on the item, useful with a custom stylesheet. Example 'highlight-purple'"
         },
         "background": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "Optional color for the card, to set it directly without a custom stylesheet"
         },
         "quick": {
@@ -370,20 +391,39 @@
           "description": "html tag target attribute like _blank for a new page"
         },
         "color": {
-          "type": "string",
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/ThemeVariant" }
+          ],
           "description": "Optional background color for the pill"
         }
       },
-      "required": [
-        "url"
-      ],
+      "required": ["url"],
       "title": "QuickLink"
     }
   },
   "properties": {
     "externalConfig": {
-      "type": "string",
-      "description": "Use external configuration file. Using this will ignore remaining config in this file externalConfig: https://example.com/server-luci/config.yaml"
+      "description": "Use external configuration file. Using this will ignore remaining config in this file externalConfig: https://example.com/server-luci/config.yaml",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url"],
+          "properties": {
+            "url": { "type": "string" },
+            "useCredentials": {
+              "type": "boolean",
+              "description": "Send cookies & authorization headers when fetching the external configuration file."
+            },
+            "headers": {
+              "$ref": "#/definitions/Headers",
+              "description": "Send custom headers when fetching the external configuration file."
+            }
+          }
+        }
+      ]
     },
     "title": {
       "type": "string",
@@ -398,7 +438,7 @@
       "description": "Title of the document. When not filled, title (and subtitle will be used)"
     },
     "logo": {
-      "type": "string",
+      "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/ThemeVariant" }],
       "description": "Path to logo image"
     },
     "icon": {
@@ -408,6 +448,10 @@
     "header": {
       "type": "boolean",
       "description": "Show header, default is true"
+    },
+    "navbar": {
+      "type": "boolean",
+      "description": "Show navbar. If not set, it shows unless links is null or false"
     },
     "hotkey": {
       "$ref": "#/definitions/Hotkey",
@@ -429,13 +473,29 @@
       "description": "Default refresh interval in milliseconds for every smart card that supports it, minimum 1000. Remove or set to 0 to disable. Can be overriden per item"
     },
     "columns": {
-      "type": "string",
+      "type": ["string", "integer"],
       "description": "'auto' or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)",
       "format": "integer"
     },
     "connectivityCheck": {
-      "type": "boolean",
-      "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when a redirection is detected when checking connectivity."
+      "anyOf": [
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Whether the check runs. Defaults to true."
+            },
+            "updateIntervalMs": {
+              "type": ["integer", "boolean"],
+              "description": "How often to check while online, in milliseconds, minimum 1000. Defaults to 60000. Set to 0 to check only on load, when the network changes and on retry."
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "# whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example). You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403."
     },
     "proxy": {
       "$ref": "#/definitions/Proxy",
