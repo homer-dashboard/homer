@@ -224,6 +224,19 @@ message:
 
 Keep paths in quotes: unquoted, YAML reads a path like `1.0` as the number `1`.
 
+A mapping also reads [values like the JSON card](customservices.md#json): text with `{field}` placeholders, or a `value` with `where` and `format`. For example, Cloudflare's status, with the number of components that aren't operational:
+
+```yml
+message:
+  url: https://www.cloudflarestatus.com/api/v2/summary.json
+  mapping:
+    title: "Cloudflare: {status.description}"
+    content:
+      value: "{components} components not operational"
+      where: { status: ["degraded_performance", "partial_outage", "major_outage"] }
+  icon: "fa-solid fa-cloud"
+```
+
 #### `by @JamiePhonic`
 
 Homer allows you to set a "message" that will appear at the top of the page, however, you can also supply a `url:`.

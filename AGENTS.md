@@ -59,6 +59,8 @@ Services support automatic data refreshing using a centralized scheduler system 
 
 The mixin still accepts `checkInterval`, `downloadInterval`, `rateInterval`, `torrentInterval` and `updateInterval`, logging a deprecation warning for each.
 
+The message refreshes on the same scheduler, with its own `message.updateIntervalMs` only: the global default doesn't apply to it. It still accepts its legacy name, `refreshInterval`, logging a `[LEGACY]` note.
+
 ### Configuration & Routing
 
 - **Multi-page Support**: Hash-based routing without Vue Router

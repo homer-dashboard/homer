@@ -17,7 +17,7 @@ message:
     title: "data.title"
     style: "data.style"
     content: "data.items.0.text"
-  refreshInterval: 60000
+  updateIntervalMs: 60000
   headers:
     X-Demo: "message"
   icon: "fas fa-bullhorn"
