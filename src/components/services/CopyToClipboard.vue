@@ -27,12 +27,12 @@ export default {
       const text = this.item.clipboard;
       try {
         await navigator.clipboard.writeText(text);
+        this.animate = true;
       } catch {
         // navigator.clipboard only exists in a secure context, so it is
         // undefined on a dashboard served over plain http on the LAN.
-        this.copyWithTextarea(text);
+        this.animate = this.copyWithTextarea(text);
       }
-      this.animate = true;
     },
     copyWithTextarea(text) {
       const textarea = document.createElement("textarea");
@@ -44,7 +44,7 @@ export default {
       textarea.focus();
       textarea.select();
       try {
-        document.execCommand("copy");
+        return document.execCommand("copy");
       } finally {
         textarea.remove();
       }
