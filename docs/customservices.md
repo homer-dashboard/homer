@@ -15,6 +15,7 @@ Available services are located in `src/components/`:
 - [Common options](#common-options)
 - [AdGuard Home](#adguard-home)
 - [Authelia](#authelia)
+- [Bazarr](#bazarr)
 - [Beszel](#beszel)
 - [CopyToClipboard](#copy-to-clipboard)
 - [Docuseal](#docuseal)
@@ -142,6 +143,21 @@ Displays who is signed in to [Authelia](https://www.authelia.com/): the account'
 ```
 
 The card checks the Authelia session of the browser viewing Homer, so Authelia has to be under the same domain as Homer: on a subpath (`endpoint: /authelia`), or on a subdomain such as `auth.` next to `homer.`. On a subdomain, set `useCredentials: true`, otherwise the session cookie isn't sent and the card always shows `signed out`. Authelia doesn't send CORS headers itself, so the reverse proxy in front of it has to add `Access-Control-Allow-Origin` with Homer's exact origin (not `*`) and `Access-Control-Allow-Credentials: true`, on error responses as well.
+
+## Bazarr
+
+Displays the [Bazarr](https://www.bazarr.media) version, with badges counting missing subtitles and warnings (health issues and throttled providers).
+
+```yaml
+- name: "Bazarr"
+  type: "Bazarr"
+  logo: "assets/tools/sample.png"
+  url: https://my-service.url
+  apikey: "<---insert-api-key-here--->"
+  hide: [] # Optional: badges to hide: "missing", "warnings", "serverError".
+```
+
+**API Key** and **CORS**: both are in Bazarr under **Settings > Application > General > Security**. Turn on **Enable CORS headers**, unless Bazarr shares Homer's origin behind a reverse proxy.
 
 ## Beszel
 
