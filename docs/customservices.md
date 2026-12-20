@@ -69,6 +69,7 @@ Available services are located in `src/components/`:
 - [Traefik](#traefik)
 - [Transmission](#transmission)
 - [TrueNas Scale](#truenas-scale)
+- [UniFi](#unifi)
 - [Uptime Kuma](#uptime-kuma)
 - [Vaultwarden](#vaultwarden)
 - [Wallabag](#wallabag)
@@ -1077,6 +1078,31 @@ Displays TrueNAS version.
   url: https://my-service.url
   api_token: "<---insert-api-key-here--->"
 ```
+
+## UniFi
+
+Displays the [UniFi Network](https://ui.com/download/unifi) version and internet status, with badges counting connected clients and UniFi devices online, offline or in another state. Works with UniFi OS, pre-installed on a UniFi console or self-hosted with UniFi OS Server.
+
+```yaml
+- name: "UniFi"
+  type: "UniFi"
+  logo: "assets/tools/sample.png"
+  url: https://my-service.url
+  apikey: "<---insert-api-key-here--->"
+  site: "default" # Optional: the site's short name, as in /network/<site>/ in UniFi's address bar.
+  hide: [] # Optional: hides "clients", "online", "offline", "other", "internet", "serverError".
+```
+
+**API Key**: create a local key on the console, in UniFi Network under **Integrations**. A Site Manager API key from unifi.ui.com won't work.
+
+> [!WARNING]
+> A read-only key is recommended. Consoles can't create one directly yet, but a key follows its user's permissions:
+>
+> 1. Create a dedicated **Local Account Only** user with full admin access, as restricted users can't create API keys.
+> 2. Log in as that user and create the key under **Integrations**.
+> 3. From your own admin account, set that user's permissions to **Network: View Only** and **Control Plane: None**.
+
+**CORS**: UniFi OS only answers CORS requests from Ubiquiti's own sites, so Homer has to reach it through a reverse proxy: on Homer's origin (`endpoint: /unifi`), or one adding `Access-Control-Allow-Origin` with Homer's origin, on the `OPTIONS` preflight as well.
 
 ## Uptime Kuma
 
