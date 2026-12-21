@@ -149,6 +149,12 @@ services:
         type: "UptimeKuma"
         icon: "fas fa-signal"
         endpoint: "/dummy-data/uptimekuma"
+      - name: "API Server"
+        type: "UptimeKuma"
+        icon: "fas fa-server"
+        subtitle: "Monitored by Uptime Kuma"
+        endpoint: "/dummy-data/uptimekuma"
+        monitorId: 2
       - name: "Glances"
         type: "Glances"
         icon: "fas fa-microchip"

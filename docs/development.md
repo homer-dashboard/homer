@@ -21,7 +21,7 @@ Unless you need a different structure, extending the generic service and binding
 ```
 
 - **`subtitle`** (string): the subtitle line. A config `subtitle` wins over it.
-- **`status`** (`{ state, label }`): the chip on the right. `state` is `online`, `offline`, `warning`, `busy` or `unknown`; `label` is optional.
+- **`status`** (`{ state, label }`): the chip on the right. `state` is `online`, `offline`, `warning`, `busy`, `maintenance` or `unknown`; `label` is optional.
 - **`badges`** (`[{ key, label, value, tone }]`): the counters along the top. `tone` is `info`, `success`, `warning`, `danger`, `accent` or `neutral`; `label` is the tooltip. Empty values, zeros (unless `showZero: true`) and any `key` in the item's `hide` are dropped, and counts cap at `99+`. A badge whose exact value matters (a library total, a device count) opts out with `cap: false`, or raises the ceiling with `cap: 500`.
 
 The `icon`, `subtitle`, `aside` and `badges` slots take richer content, each replacing its zone.

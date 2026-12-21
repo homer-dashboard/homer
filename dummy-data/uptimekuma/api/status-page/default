@@ -55,6 +55,13 @@
           "url": "redis://cache.example.com:6379",
           "type": "redis",
           "interval": 60
+        },
+        {
+          "id": 5,
+          "name": "Backup Server",
+          "url": "https://backup.example.com",
+          "type": "http",
+          "interval": 60
         }
       ]
     }
