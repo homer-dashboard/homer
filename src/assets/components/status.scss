@@ -36,7 +36,14 @@
 
   &.busy {
     --status-color: var(--status-busy);
+  }
 
+  &.maintenance {
+    --status-color: var(--status-maintenance);
+  }
+
+  &.busy,
+  &.maintenance {
     &::before {
       animation: status-pulse 1s alternate infinite;
     }
@@ -55,7 +62,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status.busy::before {
+  .status.busy::before,
+  .status.maintenance::before {
     animation: none;
   }
 }

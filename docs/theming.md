@@ -36,20 +36,21 @@ Default colors and background can be customized for each theme variant (light an
 
 Service card colors are shared by every card. Set them under both `light` and `dark` unless you want them to differ.
 
-| yaml             | css                | description                       |
-| ---------------- | ------------------ | --------------------------------- |
-| `status-online`  | `--status-online`  | status dot, reachable and healthy |
-| `status-offline` | `--status-offline` | status dot, down or errored       |
-| `status-warning` | `--status-warning` | status dot, needs attention       |
-| `status-busy`    | `--status-busy`    | status dot, working (pulsing)     |
-| `status-unknown` | `--status-unknown` | status dot, state not known       |
-| `badge-info`     | `--badge-info`     | badge, activity counters          |
-| `badge-success`  | `--badge-success`  | badge, healthy totals             |
-| `badge-warning`  | `--badge-warning`  | badge, warnings                   |
-| `badge-danger`   | `--badge-danger`   | badge, errors                     |
-| `badge-accent`   | `--badge-accent`   | badge, secondary counters         |
-| `badge-neutral`  | `--badge-neutral`  | badge, plain totals               |
-| `badge-text`     | `--badge-text`     | badge text color                  |
+| yaml                 | css                    | description                             |
+| -------------------- | ---------------------- | --------------------------------------- |
+| `status-online`      | `--status-online`      | status dot, reachable and healthy       |
+| `status-offline`     | `--status-offline`     | status dot, down or errored             |
+| `status-warning`     | `--status-warning`     | status dot, needs attention             |
+| `status-busy`        | `--status-busy`        | status dot, working (pulsing)           |
+| `status-maintenance` | `--status-maintenance` | status dot, under maintenance (pulsing) |
+| `status-unknown`     | `--status-unknown`     | status dot, state not known             |
+| `badge-info`         | `--badge-info`         | badge, activity counters                |
+| `badge-success`      | `--badge-success`      | badge, healthy totals                   |
+| `badge-warning`      | `--badge-warning`      | badge, warnings                         |
+| `badge-danger`       | `--badge-danger`       | badge, errors                           |
+| `badge-accent`       | `--badge-accent`       | badge, secondary counters               |
+| `badge-neutral`      | `--badge-neutral`      | badge, plain totals                     |
+| `badge-text`         | `--badge-text`         | badge text color                        |
 
 Card geometry is not part of `colors:`, but the same custom properties can be overridden from an additional stylesheet (see below). Defaults are in `assets/components/base.scss`: `--card-height` (`85px`), `--card-icon-size` (`48px`), `--card-pad` (`1.3rem`), `--card-pad-block` (`0.75rem`), `--card-radius` (`0.75rem`) and `--card-lift` (`3px`, the hover rise).
 
