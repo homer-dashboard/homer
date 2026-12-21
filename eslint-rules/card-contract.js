@@ -6,7 +6,14 @@ const GROUPS = ["structure", "vocabulary", "mixin", "fetch", "errors", "style"];
 const MARKER = /card-contract:\s*off([^\n\r]*)/;
 
 const TONES = ["info", "success", "warning", "danger", "accent", "neutral"];
-const STATES = ["online", "offline", "warning", "busy", "unknown"];
+const STATES = [
+  "online",
+  "offline",
+  "warning",
+  "busy",
+  "maintenance",
+  "unknown",
+];
 
 const VOCABULARIES = {
   tone: { values: TONES, owner: "assets/components/badges.scss" },

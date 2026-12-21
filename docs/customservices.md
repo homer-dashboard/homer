@@ -15,6 +15,7 @@ Available services are located in `src/components/`:
 - [Common options](#common-options)
 - [AdGuard Home](#adguard-home)
 - [Authelia](#authelia)
+- [Bazarr](#bazarr)
 - [Beszel](#beszel)
 - [CopyToClipboard](#copy-to-clipboard)
 - [Docuseal](#docuseal)
@@ -101,7 +102,7 @@ If a subtitle is provided, (using the `subtitle` configuration key), **it will o
 
 Every smart card uses the same layout: icon, name and subtitle, a **status chip** on the right, **badges** along the top, and the `quick` links and `tag` sharing the bottom. A card only shows the parts it has data for.
 
-- **Status chip**: green is healthy, red down, amber needs attention, pulsing green busy, grey unknown. Nothing shows until the first request settles.
+- **Status chip**: green is healthy, red down, amber needs attention, pulsing green busy, pulsing blue maintenance, grey unknown. Nothing shows until the first request settles.
 - **Badges**: blue activity, green healthy totals, amber warnings, red errors, purple a secondary count, grey a plain total. Zero is hidden, and `?` means the API was unreachable. Hover one for its meaning. Counts above 99 read `99+`, unless the exact figure matters (a photo library, a device total).
 
 Badges are removed with the `hide` option, using the keys listed in each service's section below. Every card that talks to an API also offers `serverError`, for the `?` badge.
@@ -143,6 +144,21 @@ Displays who is signed in to [Authelia](https://www.authelia.com/): the account'
 ```
 
 The card checks the Authelia session of the browser viewing Homer, so Authelia has to be under the same domain as Homer: on a subpath (`endpoint: /authelia`), or on a subdomain such as `auth.` next to `homer.`. On a subdomain, set `useCredentials: true`, otherwise the session cookie isn't sent and the card always shows `signed out`. Authelia doesn't send CORS headers itself, so the reverse proxy in front of it has to add `Access-Control-Allow-Origin` with Homer's exact origin (not `*`) and `Access-Control-Allow-Credentials: true`, on error responses as well.
+
+## Bazarr
+
+Displays the [Bazarr](https://www.bazarr.media) version, with badges counting missing subtitles and warnings (health issues and throttled providers).
+
+```yaml
+- name: "Bazarr"
+  type: "Bazarr"
+  logo: "assets/tools/sample.png"
+  url: https://my-service.url
+  apikey: "<---insert-api-key-here--->"
+  hide: [] # Optional: badges to hide: "missing", "warnings", "serverError".
+```
+
+**API Key** and **CORS**: both are in Bazarr under **Settings > Application > General > Security**. Turn on **Enable CORS headers**, unless Bazarr shares Homer's origin behind a reverse proxy.
 
 ## Beszel
 
@@ -450,7 +466,7 @@ Shows values from any API that answers with JSON. For example cards, see [Tips &
 
 **`status`** takes its state from `value`:
 
-- The first of the `online`, `warning`, `busy`, `offline` and `unknown` lists holding the value wins.
+- The first of the `online`, `warning`, `busy`, `maintenance`, `offline` and `unknown` lists holding the value wins.
 - An unlisted value reads offline when `online` is listed, online otherwise.
 - With no lists, `false`, `0`, an empty list and an empty or missing field read offline. Any other text reads online, `"false"` and `"0"` included.
 - Without `value`, the status shows whether the request succeeded.
@@ -1106,7 +1122,8 @@ Displays the [UniFi Network](https://ui.com/download/unifi) version and internet
 
 ## Uptime Kuma
 
-Displays overall status, uptime percentage, and incident information from your Uptime Kuma status page.
+Displays overall status, uptime percentage, and incident information from your Uptime Kuma status page, or
+the status and uptime of a single monitor.
 
 ```yaml
 - name: "Uptime Kuma"
@@ -1119,6 +1136,19 @@ Displays overall status, uptime percentage, and incident information from your U
 `slug` selects which status page the card reads its status and uptime from. It does not affect where the
 card links to: as with any other service, that is whatever `url` is set to, which in most cases points at
 the status page.
+
+To show a single monitor on the card of the service it watches, set `monitorId` to the number in the
+monitor's Uptime Kuma url (`/dashboard/<id>`). The card then shows that monitor's status and 24-hour
+uptime. The monitor must be on the status page selected by the card's `slug`.
+
+```yaml
+- name: "Jenkins"
+  type: "UptimeKuma"
+  logo: "assets/tools/sample.png"
+  url: https://jenkins.my-service.url
+  endpoint: https://uptime-kuma.my-service.url
+  monitorId: 12
+```
 
 > [!IMPORTANT]
 > **Potentially breaking change**: on version `26.04.2` and earlier, this card rewrote `url` and always
@@ -1142,6 +1172,9 @@ the status page.
 >   landing on the base url there, and leaves the Homer config untouched.
 
 **Requirements**: Uptime Kuma version `1.13.1` or later (for [multiple status pages support](https://github.com/louislam/uptime-kuma/releases/tag/1.13.1))
+
+**CORS**: Uptime Kuma's status page API sends no CORS headers, so Homer can only read it from the same origin,
+or through a reverse proxy that adds an `Access-Control-Allow-Origin` header.
 
 ## Vaultwarden
 

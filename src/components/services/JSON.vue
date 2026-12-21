@@ -13,7 +13,14 @@
 import service from "@/mixins/service.js";
 import { matches, readJsonValue } from "@/utils/json.js";
 
-const STATES = ["online", "warning", "busy", "offline", "unknown"];
+const STATES = [
+  "online",
+  "warning",
+  "busy",
+  "maintenance",
+  "offline",
+  "unknown",
+];
 
 const isObject = (value) => value !== null && typeof value === "object";
 
