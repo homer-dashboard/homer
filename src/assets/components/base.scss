@@ -624,7 +624,7 @@
       }
 
       .layout-vertical {
-        h2.group-title {
+        .column > h2.group-title {
           padding-bottom: 0.75rem;
         }
 
@@ -640,6 +640,12 @@
         .column > div:last-child .card {
           border-bottom-left-radius: var(--card-radius);
           border-bottom-right-radius: var(--card-radius);
+        }
+      }
+
+      @media screen and (max-width: 768px) {
+        .columns {
+          display: grid;
         }
       }
     }
