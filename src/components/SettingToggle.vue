@@ -1,5 +1,5 @@
 <template>
-  <a class="navbar-item" @click.prevent="toggleSetting()">
+  <a class="navbar-item" @mousedown.prevent @click.prevent="toggleSetting()">
     <span><i :class="['fas', 'fa-fw', value ? icon : secondaryIcon]"></i></span>
     <slot></slot>
   </a>
@@ -49,6 +49,7 @@ export default {
         localStorage[this.name] = this.value;
       }
       this.$emit("updated", this.value);
+      document.activeElement?.blur();
     },
   },
 };

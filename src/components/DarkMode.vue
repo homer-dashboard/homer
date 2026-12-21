@@ -1,5 +1,10 @@
 <template>
-  <a aria-label="Toggle dark mode" class="navbar-item" @click="toggleTheme()">
+  <a
+    aria-label="Toggle dark mode"
+    class="navbar-item"
+    @mousedown.prevent
+    @click="toggleTheme()"
+  >
     <i
       :class="`${faClasses[mode]}`"
       class="fa-fw"
@@ -67,6 +72,7 @@ export default {
 
       this.isDark = this.getIsDark();
       this.$emit("updated", this.isDark);
+      document.activeElement?.blur();
     },
 
     getIsDark: function () {
