@@ -20,7 +20,7 @@
           <slot name="icon">
             <div v-if="item.icon" class="card-icon">
               <figure class="image">
-                <i :class="['fa-fw', item.icon]"></i>
+                <Icon class="fa-fw" :icon="item.icon" />
               </figure>
             </div>
             <div v-else-if="item.logo" class="card-icon">
@@ -75,10 +75,10 @@
                 rel="noreferrer"
               >
                 <span v-if="link.icon"
-                  ><i
+                  ><Icon
                     style="font-size: 12px"
-                    :class="['fa-fw', link.icon]"
-                  ></i></span
+                    class="fa-fw"
+                    :icon="link.icon" /></span
                 >{{ link.name }}
               </a>
             </p>
@@ -105,6 +105,7 @@
 <script>
 import { capCount } from "@/utils/format.js";
 import Logo from "@/components/Logo.vue";
+import Icon from "@/components/Icon.vue";
 import theme from "@/mixins/theme.js";
 
 const isEmpty = (badge) =>
@@ -120,6 +121,7 @@ export default {
   name: "Generic",
   components: {
     Logo,
+    Icon,
   },
   mixins: [theme],
   props: {

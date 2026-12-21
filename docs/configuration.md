@@ -167,6 +167,8 @@ services:
         logo: "assets/tools/sample.png"
         # Alternatively a fa icon can be provided. Note that icon take precedence if both icon and logo are set.
         # icon: "fab fa-jenkins"
+        # or a single-colour SVG, see Icons below:
+        # icon: "https://api.iconify.design/simple-icons/jenkins.svg"
         # Provide different logos for light and dark themes:
         # logo:
         #   light: "assets/tools/sample-light.png"
@@ -250,6 +252,10 @@ Homer uses [bulma CSS](https://bulma.io/), which provides a [modifiers syntax](h
 - `is-danger` (red)
 
 You can read the [bulma modifiers page](https://bulma.io/documentation/start/syntax/) for other options regarding size, style, or state.
+
+### Icons
+
+Every `icon` setting takes Font Awesome classes, or the URL or path of an SVG (anything with a `/`). Homer draws the SVG in the text colour, so it follows the theme and hover like a Font Awesome icon. Only its shape is kept, which suits single-colour icons such as [Simple Icons](https://icon-sets.iconify.design/simple-icons/), at `https://api.iconify.design/simple-icons/<name>.svg`. Keep full-colour images as a `logo`. An icon from another server only shows if that server allows cross-origin requests, as Iconify and jsDelivr do.
 
 ### Icon width
 

@@ -448,7 +448,7 @@ Shows values from any API that answers with JSON. For example cards, see [Tips &
 
 `mapping` takes three optional keys:
 
-- **`subtitle`**: a value, or a list of items shown side by side. Each item takes a `value` and an optional `icon` (Font Awesome classes, as for the card `icon`). Items with nothing to show are left out.
+- **`subtitle`**: a value, or a list of items shown side by side. Each item takes a `value` and an optional `icon` (as for the card `icon`). Items with nothing to show are left out.
 - **`badges`**: a list, each a `value` with an optional `label` (plain text, shown on hover), `tone` (`info` by default, `success`, `warning`, `danger`, `accent` or `neutral`), `cap` (`false`, or a ceiling such as `500`) and `showZero`.
 - **`status`**: a `value`, the states it maps to and a `label`. See below.
 

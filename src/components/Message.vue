@@ -3,7 +3,7 @@
     <article class="message" :class="message.style">
       <div v-if="message.title || message.icon" class="message-header">
         <p>
-          <i v-if="message.icon" :class="`fa-fw ${message.icon}`"></i>
+          <Icon v-if="message.icon" class="fa-fw" :icon="message.icon" />
           {{ message.title }}
         </p>
       </div>
@@ -21,12 +21,16 @@ import fetchOptions from "@/utils/fetchOptions.js";
 import sanitizeHtml from "@/utils/sanitizeHtml.js";
 import { readJsonField, readJsonValue } from "@/utils/json.js";
 import updateScheduler from "@/utils/updateScheduler.js";
+import Icon from "./Icon.vue";
 
 const isSpec = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 export default {
   name: "Message",
+  components: {
+    Icon,
+  },
   props: {
     item: Object,
   },

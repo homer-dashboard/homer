@@ -18,7 +18,7 @@
             <a v-if="config.logo" href="#">
               <Logo :src="config.logo" alt="dashboard logo" />
             </a>
-            <i v-if="config.icon" :class="config.icon"></i>
+            <Icon v-if="config.icon" :icon="config.icon" />
           </div>
           <div class="dashboard-title">
             <span class="headline">{{ config.subtitle }}</span>
@@ -122,6 +122,7 @@ import SettingToggle from "./components/SettingToggle.vue";
 import DarkMode from "./components/DarkMode.vue";
 import DynamicTheme from "./components/DynamicTheme.vue";
 import Logo from "./components/Logo.vue";
+import Icon from "./components/Icon.vue";
 
 import defaultConfig from "./assets/defaults.yml?raw";
 
@@ -139,6 +140,7 @@ export default {
     DarkMode,
     DynamicTheme,
     Logo,
+    Icon,
   },
   provide() {
     return {

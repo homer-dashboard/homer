@@ -3,7 +3,7 @@
     <template v-if="parts.length" #subtitle>
       <span v-for="(part, index) in parts" :key="index">
         <span v-if="index" class="mx-1"> | </span>
-        <i v-if="part.icon" :class="part.icon"></i> {{ part.text }}
+        <Icon v-if="part.icon" :icon="part.icon" /> {{ part.text }}
       </span>
     </template>
   </Generic>
@@ -12,6 +12,7 @@
 <script>
 import service from "@/mixins/service.js";
 import { matches, readJsonValue } from "@/utils/json.js";
+import Icon from "@/components/Icon.vue";
 
 const STATES = [
   "online",
@@ -26,6 +27,9 @@ const isObject = (value) => value !== null && typeof value === "object";
 
 export default {
   name: "JSON",
+  components: {
+    Icon,
+  },
   mixins: [service],
   data: () => ({
     response: null,

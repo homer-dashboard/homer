@@ -98,7 +98,8 @@
 
       .fas,
       .fab,
-      .far {
+      .far,
+      .icon-url {
         font-size: 1.4rem;
         margin-right: 10px;
       }
@@ -732,5 +733,23 @@
   .group-logo {
     float: left;
     margin-inline-end: 0.5rem;
+  }
+
+  .icon-url {
+    display: inline-block;
+    width: var(--fa-width, 1.25em);
+    line-height: 0;
+    text-align: center;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.125em;
+      background-color: currentColor;
+      mask: var(--icon-url) center / contain no-repeat;
+      forced-color-adjust: preserve-parent-color;
+    }
   }
 }

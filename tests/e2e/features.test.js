@@ -120,6 +120,45 @@ describe("features page", () => {
     });
   });
 
+  it("draws an SVG icon like a Font Awesome icon, in the same colour", async () => {
+    const look = (name) =>
+      page.evaluate((name) => {
+        const icon = [...document.querySelectorAll(".card")]
+          .find(
+            (card) => card.querySelector(".title")?.textContent.trim() === name,
+          )
+          .querySelector(".card-icon i");
+        const svg = getComputedStyle(icon, "::before");
+        const { width, height } = icon.getBoundingClientRect();
+        return {
+          size: `${width}x${height}`,
+          color: icon.classList.contains("icon-url")
+            ? svg.backgroundColor
+            : getComputedStyle(icon).color,
+          mask: svg.maskImage,
+        };
+      }, name);
+    const hovered = async (name) => {
+      await page
+        .locator(".card")
+        .filter({ has: page.getByText(name, { exact: true }) })
+        .hover();
+      const result = await look(name);
+      await page.mouse.move(0, 0);
+      return result;
+    };
+
+    const svg = await look("SVG icon");
+    const fontAwesome = await look("No link");
+
+    expect(svg.mask).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(svg.size).toBe(fontAwesome.size);
+    expect(svg.color).toBe(fontAwesome.color);
+    expect((await hovered("SVG icon")).color).toBe(
+      (await hovered("No link")).color,
+    );
+  });
+
   it("switches logos and colours with the theme", async () => {
     const DARK = {
       dark: true,

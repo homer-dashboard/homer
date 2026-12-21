@@ -29,7 +29,7 @@
               :href="link.url"
               :target="link.target"
             >
-              <i v-if="link.icon" :class="['fa-fw', link.icon]"></i>
+              <Icon v-if="link.icon" class="fa-fw" :icon="link.icon" />
               {{ link.name }}
             </a>
           </div>
@@ -43,8 +43,13 @@
 </template>
 
 <script>
+import Icon from "./Icon.vue";
+
 export default {
   name: "Navbar",
+  components: {
+    Icon,
+  },
   props: {
     open: {
       type: Boolean,
