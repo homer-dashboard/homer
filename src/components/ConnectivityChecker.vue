@@ -1,69 +1,110 @@
 <template>
-  <div v-if="offline" class="offline-message">
-    <i class="far fa-dizzy"></i>
+  <div
+    v-if="offline"
+    class="offline-message mb-4"
+    role="alert"
+    aria-live="polite"
+  >
+    <i class="fa-solid fa-triangle-exclamation"></i>
     <h1>
-      You're offline friend.
-      <span @click="checkOffline"> <i class="fas fa-redo-alt"></i></span>
+      Network unreachable
+      <button
+        aria-label="Retry connection check"
+        class="retry-button"
+        @click="checkOffline"
+      >
+        <i class="fas fa-redo-alt"></i>
+      </button>
     </h1>
+    <p>
+      <a
+        href="https://github.com/homer-dashboard/homer/blob/main/docs/configuration.md#connectivity-checks"
+        >More information →</a
+      >
+    </p>
   </div>
 </template>
 
 <script>
+import updateScheduler from "@/utils/updateScheduler.js";
+
 export default {
   name: "ConnectivityChecker",
+  props: {
+    updateIntervalMs: {
+      type: [Number, Boolean],
+      default: 60000,
+    },
+  },
   data: function () {
     return {
       offline: false,
+      checks: 0,
     };
   },
-  created: function () {
-    if (/t=\d+/.test(window.location.href)) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    let that = this;
-    this.checkOffline();
-
-    document.addEventListener(
-      "visibilitychange",
-      function () {
-        if (document.visibilityState == "visible") {
-          that.checkOffline();
+  computed: {
+    interval: function () {
+      return this.offline ? 10000 : parseInt(this.updateIntervalMs, 10) || 0;
+    },
+  },
+  watch: {
+    interval: {
+      immediate: true,
+      handler: function (interval) {
+        if (interval > 0) {
+          updateScheduler.register(this, interval, this.checkOffline);
+        } else {
+          updateScheduler.unregister(this);
         }
       },
-      false
-    );
-    window.addEventListener(
-      "online",
-      function () {
-        that.checkOffline();
-      },
-      false
-    );
-    window.addEventListener(
-      "offline",
-      function () {
-        this.offline = true;
-      },
-      false
-    );
+    },
+  },
+  created: function () {
+    const url = new URL(window.location);
+    if (/^\d+$/.test(url.searchParams.get("t"))) {
+      url.searchParams.delete("t");
+      window.history.replaceState({}, document.title, url.href);
+    }
+    this.checkOffline();
+
+    window.addEventListener("online", this.checkOffline, false);
+    window.addEventListener("offline", this.checkOffline, false);
+  },
+  beforeUnmount: function () {
+    updateScheduler.unregister(this);
+    window.removeEventListener("online", this.checkOffline);
+    window.removeEventListener("offline", this.checkOffline);
   },
   methods: {
     checkOffline: function () {
+      const check = ++this.checks;
+
+      // Global online check
       if (!navigator.onLine) {
         this.offline = true;
+        this.$emit("network-status-update", true);
         return;
       }
 
-      // extra check to make sure we're not offline
+      // Check if the current URL is reachable
       let that = this;
-      const urlPath = window.location.pathname.replace(/\/+$/, "");
-      const aliveCheckUrl = `${window.location.origin}${urlPath}/index.html?t=${new Date().valueOf()}`;
+
+      const aliveCheckUrl = new URL(window.location);
+      aliveCheckUrl.searchParams.set("t", new Date().valueOf());
+
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), 10000);
+
       return fetch(aliveCheckUrl, {
         method: "HEAD",
         cache: "no-store",
         redirect: "manual",
+        signal: controller.signal,
       })
         .then(function (response) {
+          if (check !== that.checks) {
+            return;
+          }
           // opaqueredirect means request has been redirected, to auth provider probably
           if (
             (response.type === "opaqueredirect" && !response.ok) ||
@@ -74,10 +115,14 @@ export default {
           that.offline = !response.ok;
         })
         .catch(function () {
-          that.offline = true;
+          if (check === that.checks) {
+            that.offline = true;
+          }
         })
         .finally(function () {
-          that.$emit("network-status-update", that.offline);
+          if (check === that.checks) {
+            that.$emit("network-status-update", that.offline);
+          }
         });
     },
   },

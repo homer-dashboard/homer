@@ -1,31 +1,98 @@
+import updateScheduler from "@/utils/updateScheduler.js";
+import fetchOptions from "@/utils/fetchOptions.js";
+
 export default {
   props: {
+    item: Object,
     proxy: Object,
   },
+  inject: {
+    // Inject global config from parent components
+    config: {
+      default: () => ({}),
+    },
+  },
+  computed: {
+    globalConfig() {
+      return this.config() || {};
+    },
+  },
   created: function () {
-    // custom service often consume info from an API using the item link (url) as a base url,
+    // Custom service often consume info from an API using the item link (url) as a base url,
     // but sometimes the base url is different. An optional alternative URL can be provided with the "endpoint" key.
     this.endpoint = this.item.endpoint || this.item.url;
 
-    if (this.endpoint.endsWith("/")) {
+    if (this.endpoint && this.endpoint.endsWith("/")) {
       this.endpoint = this.endpoint.slice(0, -1);
     }
+
+    if (typeof this.fetchData === "function") {
+      this.fetchData();
+    }
+  },
+  beforeMount: function () {
+    // Initialize auto-update if configured
+    this.initAutoUpdate();
+  },
+  beforeUnmount() {
+    // Clean up auto-update registration
+    updateScheduler.unregister(this);
   },
   methods: {
+    isValueShown(key) {
+      return !(this.item.hide || []).includes(key);
+    },
+    reachabilityStatus() {
+      if (this.serverError === null || this.serverError === undefined) {
+        return null;
+      }
+      return this.serverError
+        ? { state: "offline", label: "offline" }
+        : { state: "online", label: "online" };
+    },
+    async load(...requests) {
+      let failed = false;
+      await Promise.all(
+        requests.map((request) =>
+          request.catch((e) => {
+            console.error(e);
+            failed = true;
+          }),
+        ),
+      );
+      this.serverError = failed;
+    },
+    requireConfig(...keys) {
+      const missing = keys.filter((key) => !this.item[key]);
+      if (!missing.length) {
+        return true;
+      }
+      console.error(
+        `Missing ${missing.join(", ")} in config.yml for the "${this.item.name || this.item.type}" entry.`,
+      );
+      this.serverError = true;
+      return false;
+    },
+    connectionBadge() {
+      return {
+        key: "serverError",
+        label: `Connection error to the ${this.item.type} API, check the url and credentials in config.yml`,
+        value: this.serverError ? "?" : null,
+        tone: "danger",
+      };
+    },
+    optional(request) {
+      return request.catch((e) => {
+        console.warn(e);
+        return null;
+      });
+    },
     fetch: function (path, init, json = true) {
-      let options = {};
-
-      if (this.proxy?.useCredentials) {
-        options.credentials = "include";
-      }
-
-      // Each item can override the credential settings
-      if (this.item.useCredentials !== undefined) {
-        options.credentials =
-          this.item.useCredentials === true ? "include" : "omit";
-      }
-
-      options = Object.assign(options, init);
+      const options = fetchOptions({
+        proxy: this.proxy,
+        item: this.item,
+        init: { cache: "no-cache", ...init },
+      });
 
       if (path.startsWith("/")) {
         path = path.slice(1);
@@ -38,12 +105,87 @@ export default {
       }
 
       return fetch(url, options).then((response) => {
-        if (!response.ok) {
-          throw new Error("Not 2xx response");
+        let success = response.ok;
+        if (Array.isArray(this.item.successCodes)) {
+          success = this.item.successCodes.includes(response.status);
         }
 
-        return json ? response.json() : response;
+        if (!success) {
+          throw new Error(
+            `Failed to fetch resource: (${response.status} error)`,
+            { cause: response },
+          );
+        }
+
+        return json ? response.json() : response.text();
       });
+    },
+    initAutoUpdate: function () {
+      if (this.$options.autoUpdate === false) {
+        return;
+      }
+
+      // A card's created() runs after the mixin's, so it can still pick a method.
+      const method = this.autoUpdateMethod ?? this.fetchData;
+      if (typeof method !== "function") {
+        return;
+      }
+
+      const interval = this.getUpdateInterval();
+      if (interval <= 0) {
+        return;
+      }
+      updateScheduler.register(this, interval, method);
+    },
+    getUpdateInterval: function () {
+      let intervalKey = "updateIntervalMs";
+
+      if (!Object.hasOwn(this.item, intervalKey)) {
+        const deprecatedKeys = [
+          "checkInterval",
+          "downloadInterval",
+          "rateInterval",
+          "torrentInterval",
+          "updateInterval",
+        ];
+
+        for (const key of deprecatedKeys) {
+          if (Object.hasOwn(this.item, key)) {
+            console.warn(
+              `[DEPRECATED] Service "${this.item.name || "unknown"}" uses deprecated config key "${key}". ` +
+                `Please use "${intervalKey}" instead. Support for "${key}" will be removed in a future version.`,
+            );
+            intervalKey = key;
+            break;
+          }
+        }
+      }
+
+      let interval = this.item[intervalKey];
+
+      // Check if auto-update is explicitly disabled for this service
+      if (interval === false || interval === 0) {
+        return 0;
+      }
+
+      // Use service-specific interval if defined
+      if (interval) {
+        return parseInt(interval, 10) || 0;
+      }
+
+      // Use global auto-update configuration
+      return this.getGlobalUpdateInterval();
+    },
+
+    getGlobalUpdateInterval: function () {
+      const globalAutoUpdate = this.globalConfig.updateIntervalMs;
+
+      // If auto-update is not configured globally, disable
+      if (!globalAutoUpdate) {
+        return 0;
+      }
+
+      return parseInt(globalAutoUpdate, 10) || 0;
     },
   },
 };
