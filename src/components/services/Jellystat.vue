@@ -1,5 +1,5 @@
 <template>
-  <Generic :item="item" :badges="badges" />
+  <Generic :item="item" :status="reachabilityStatus()" :badges="badges" />
 </template>
 <script>
 import service from "@/mixins/service.js";
@@ -23,7 +23,6 @@ export default {
           value: this.streams,
           tone: "success",
         },
-        this.connectionBadge(),
       ];
     },
   },

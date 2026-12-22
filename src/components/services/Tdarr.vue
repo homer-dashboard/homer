@@ -1,5 +1,5 @@
 <template>
-  <Generic :item="item" :badges="badges" />
+  <Generic :item="item" :status="reachabilityStatus()" :badges="badges" />
 </template>
 
 <script>
@@ -34,7 +34,6 @@ export default {
           value: this.errored,
           tone: "danger",
         },
-        this.connectionBadge(),
       ];
     },
   },

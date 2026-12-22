@@ -1,5 +1,5 @@
 <template>
-  <Generic :item="item" :badges="badges">
+  <Generic :item="item" :status="reachabilityStatus()" :badges="badges">
     <template v-if="!serverError && dlSpeed !== null" #subtitle>
       <span class="is-family-monospace">
         <i class="fas fa-download"></i>
@@ -40,7 +40,6 @@ export default {
           value: this.downloads,
           tone: "info",
         },
-        this.connectionBadge(),
       ];
     },
   },

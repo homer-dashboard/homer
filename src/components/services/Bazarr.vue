@@ -2,6 +2,7 @@
   <Generic
     :item="item"
     :subtitle="displayVersion(versionstring)"
+    :status="reachabilityStatus()"
     :badges="badges"
   />
 </template>
@@ -34,7 +35,6 @@ export default {
           value: this.counts && this.counts.status + this.counts.providers,
           tone: "warning",
         },
-        this.connectionBadge(),
       ];
     },
   },
