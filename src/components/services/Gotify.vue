@@ -38,9 +38,10 @@ export default {
   },
   methods: {
     fetchData: async function () {
+      const health = this.fetch(`/health`);
       const requests = [
-        this.fetch(`/health`).then((health) => {
-          this.health = health;
+        (this.item.apikey ? this.optional(health) : health).then((response) => {
+          this.health = response;
         }),
       ];
       if (this.item.apikey) {

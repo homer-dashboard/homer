@@ -343,6 +343,13 @@ Displays the number of outstanding messages and system health status.
 
 **API Token**: Use a **client token** (not an app token).
 
+**CORS**: When Gotify is on another origin than Homer, it needs two things:
+
+- Homer's origin in Gotify's CORS settings, for the messages.
+- A reverse proxy that adds an `Access-Control-Allow-Origin` header to `/health`, for the health status. Gotify's CORS settings don't apply there.
+
+Without the proxy, a card with an `apikey` still shows the messages, and whether Gotify answers.
+
 ## Healthchecks
 
 Displays status counts (up/down/grace) from your Healthchecks monitoring service.
