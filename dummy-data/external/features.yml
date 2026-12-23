@@ -37,7 +37,7 @@ links:
 
 services:
   - name: "Cards and links"
-    icon: "fas fa-link"
+    icon: "fa-solid fa-link"
     class: "highlight-purple"
     items:
       - name: "Bookmark"

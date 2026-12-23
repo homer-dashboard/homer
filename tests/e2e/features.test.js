@@ -159,6 +159,24 @@ describe("features page", () => {
     );
   });
 
+  it("lines up a group's name with its icon or logo", async () => {
+    const titles = await page.evaluate(() =>
+      [...document.querySelectorAll("h2.group-title")].map((heading) => {
+        const mark = heading
+          .querySelector("i, .group-logo")
+          .getBoundingClientRect();
+        const name = heading.querySelector("span").getBoundingClientRect();
+        return {
+          gap: Math.round(name.left - mark.right),
+          centred:
+            Math.abs(name.top + name.bottom - mark.top - mark.bottom) / 2 < 2,
+        };
+      }),
+    );
+
+    expect(titles).toEqual(Array(3).fill({ gap: 8, centred: true }));
+  });
+
   it("switches logos and colours with the theme", async () => {
     const DARK = {
       dark: true,
