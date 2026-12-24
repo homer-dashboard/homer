@@ -169,7 +169,7 @@ describe("status helpers", () => {
   });
 
   it("shows the connection badge only after a failure", () => {
-    const card = mountCard({ type: "Radarr" });
+    const card = mountCard({ type: "Healthchecks" });
     expect(card.vm.connectionBadge()).toMatchObject({
       key: "serverError",
       value: null,
@@ -178,7 +178,7 @@ describe("status helpers", () => {
 
     card.vm.serverError = true;
     expect(card.vm.connectionBadge().value).toBe("?");
-    expect(card.vm.connectionBadge().label).toContain("Radarr API");
+    expect(card.vm.connectionBadge().label).toContain("Healthchecks API");
   });
 
   it("hides the values listed in hide", () => {

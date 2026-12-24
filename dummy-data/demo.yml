@@ -222,7 +222,7 @@ services:
         icon: "fas fa-key"
         endpoint: "/dummy-data/vaultwarden"
 
-  - name: "Infrastructure"
+  - name: "Infrastructure, storage and virtual machines"
     icon: "fas fa-server"
     items:
       - name: "Proxmox"

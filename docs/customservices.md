@@ -105,7 +105,7 @@ Every smart card uses the same layout: icon, name and subtitle, a **status chip*
 - **Status chip**: green is healthy, red down, amber needs attention, pulsing green busy, pulsing blue maintenance, grey unknown. Nothing shows until the first request settles.
 - **Badges**: blue activity, green healthy totals, amber warnings, red errors, purple a secondary count, grey a plain total. Zero is hidden, and `?` means the API was unreachable. Hover one for its meaning. Counts above 99 read `99+`, unless the exact figure matters (a photo library, a device total).
 
-Badges are removed with the `hide` option, using the keys listed in each service's section below. Every card that talks to an API also offers `serverError`, for the `?` badge.
+Badges are removed with the `hide` option, using the keys listed in each service's section below. `serverError` is the `?` badge.
 
 > [!TIP]
 > **Auto refresh of the card data**: cards refresh on the `updateIntervalMs` interval, set globally or per service; `false` or `0` turns it off.
@@ -155,7 +155,7 @@ Displays the [Bazarr](https://www.bazarr.media) version, with badges counting mi
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "missing", "warnings", "serverError".
+  hide: [] # Optional: badges to hide: "missing", "warnings".
 ```
 
 **API Key** and **CORS**: both are in Bazarr under **Settings > Application > General > Security**. Turn on **Enable CORS headers**, unless Bazarr shares Homer's origin behind a reverse proxy.
@@ -430,7 +430,7 @@ Display the number of concurrent streams on your Jellyfin server.
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "streams", "serverError".
+  hide: [] # Optional: badges to hide: "streams".
 ```
 
 **API Key**: You can create an API key in the dashboard of you Jellystat server: settings/API Keys -> Add Key
@@ -494,7 +494,7 @@ Two lines are needed in the `config.yml`:
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "activity", "missing", "warnings", "errors", "serverError". Prowlarr has only the last three.
+  hide: [] # Optional: badges to hide: "activity", "missing", "warnings", "errors". Prowlarr has only the last two.
 ```
 
 The url must be the root url of Lidarr, Prowlarr, Readarr, Radarr or Sonarr application.
@@ -572,7 +572,7 @@ Displays News (gray), Warning (orange) or Error (red) notifications bubbles from
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "news", "warnings", "errors", "serverError".
+  hide: [] # Optional: badges to hide: "news", "warnings", "errors".
 ```
 
 The url must be the root url of Medusa application.
@@ -621,7 +621,7 @@ Displays the number of wanted and upcoming issues from a Mylar3 instance.
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "wanted", "upcoming", "serverError".
+  hide: [] # Optional: badges to hide: "wanted", "upcoming".
 ```
 
 **API Key**: found in Mylar under Settings > Web Interface > API.
@@ -955,7 +955,7 @@ Displays the number of currently active downloads on your SABnzbd instance.
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "downloads", "serverError".
+  hide: [] # Optional: badges to hide: "downloads".
 ```
 
 **API Key**: An API key is required, and can be obtained from the "Config" > "General" section of the SABnzbd config in the web UI.
@@ -1011,7 +1011,7 @@ Displays the number of currently active streams on you Plex instance.
   logo: "assets/tools/sample.png"
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
-  hide: [] # Optional: badges to hide: "streams", "serverError".
+  hide: [] # Optional: badges to hide: "streams".
 ```
 
 **API Key**: An API key is required, and can be obtained from the "Web Interface" section of settings on the Tautulli web UI.
@@ -1038,7 +1038,7 @@ Displays the number of currently queued items for transcoding on your Tdarr inst
   type: "Tdarr"
   logo: "assets/tools/sample.png"
   url: https://my-service.url
-  hide: [] # Optional: badges to hide: "queue", "errored", "serverError".
+  hide: [] # Optional: badges to hide: "queue", "errored".
 ```
 
 ## Traefik
@@ -1081,7 +1081,7 @@ The service communicates with the Transmission RPC interface which needs to be a
   type: "Transmission"
   auth: "username:password" # Optional: HTTP Basic Auth
   target: "_blank" # Optional: HTML a tag target attribute
-  hide: [] # Optional: badges to hide: "torrents", "serverError".
+  hide: [] # Optional: badges to hide: "torrents".
 ```
 
 The service automatically handles Transmission's session management and CSRF protection.

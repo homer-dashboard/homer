@@ -1,7 +1,7 @@
 <template>
   <Generic :item="item" :badges="badges">
     <template v-if="serverError === false" #subtitle>
-      <div
+      <span
         class="metrics"
         :class="{
           'is-size-7-mobile': item.small_font_on_small_screens,
@@ -50,7 +50,7 @@
             >{{ displayPercent(cpuUsed, decimals) }}</span
           ></span
         >
-      </div>
+      </span>
     </template>
   </Generic>
 </template>
