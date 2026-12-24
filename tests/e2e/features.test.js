@@ -177,6 +177,19 @@ describe("features page", () => {
     expect(titles).toEqual(Array(3).fill({ gap: 8, centred: true }));
   });
 
+  it("leaves a gap between a quick link's icon and its name", async () => {
+    const gap = await page.evaluate(() => {
+      const icon = document.querySelector(".quicklinks a > span");
+      const name = document.createRange();
+      name.selectNode(icon.nextSibling);
+      return Math.round(
+        name.getBoundingClientRect().left - icon.getBoundingClientRect().right,
+      );
+    });
+
+    expect(gap).toBe(4);
+  });
+
   it("switches logos and colours with the theme", async () => {
     const DARK = {
       dark: true,

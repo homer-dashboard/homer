@@ -556,6 +556,10 @@
           padding: 1px 7px;
           border-radius: 100px;
           background-color: var(--background);
+
+          > span {
+            margin-inline-end: 0.25rem;
+          }
         }
       }
 
