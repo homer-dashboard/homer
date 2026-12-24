@@ -104,9 +104,13 @@
         margin-right: 10px;
       }
 
-      span {
+      &:not(.group-title) span {
         font-weight: bold;
         color: var(--highlight-secondary);
+      }
+
+      &.group-title .fa-fw {
+        margin-inline-end: 0.5rem;
       }
     }
 
@@ -552,6 +556,10 @@
           padding: 1px 7px;
           border-radius: 100px;
           background-color: var(--background);
+
+          > span {
+            margin-inline-end: 0.25rem;
+          }
         }
       }
 
@@ -647,6 +655,7 @@
       @media screen and (max-width: 768px) {
         .columns {
           display: grid;
+          grid-template-columns: minmax(0, 1fr);
         }
       }
     }
@@ -733,6 +742,10 @@
   .group-logo {
     float: left;
     margin-inline-end: 0.5rem;
+
+    + span {
+      line-height: 48px;
+    }
   }
 
   .icon-url {

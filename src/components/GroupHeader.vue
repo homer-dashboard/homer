@@ -6,7 +6,7 @@
         <Logo :src="group.logo" :alt="`${group.name} logo`" />
       </figure>
     </div>
-    {{ group.name }}
+    <span>{{ group.name }}</span>
   </h2>
 </template>
 
