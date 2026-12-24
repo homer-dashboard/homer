@@ -119,7 +119,7 @@ describe("demo page on a phone", () => {
   beforeAll(async () => ({ page } = await open(base, PHONE)));
   afterAll(() => page?.close());
 
-  it("fits the screen, one card per row", async () => {
+  it("fits the screen, one card per row, cutting long group names", async () => {
     expect(
       await page.evaluate(
         (width) => ({
@@ -127,10 +127,17 @@ describe("demo page on a phone", () => {
           narrow: [...document.querySelectorAll(".card")].filter(
             (card) => card.clientWidth < width * 0.8,
           ).length,
+          cut: [...document.querySelectorAll("h2.group-title")]
+            .filter((heading) => heading.scrollWidth > heading.clientWidth)
+            .map((heading) => heading.textContent.trim()),
         }),
         PHONE.viewport.width,
       ),
-    ).toEqual({ overflows: false, narrow: 0 });
+    ).toEqual({
+      overflows: false,
+      narrow: 0,
+      cut: ["Infrastructure, storage and virtual machines"],
+    });
   });
 
   it("opens the navbar links from the menu button", async () => {
