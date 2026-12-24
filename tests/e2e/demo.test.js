@@ -140,6 +140,29 @@ describe("demo page on a phone", () => {
     });
   });
 
+  it("ends cut card text with an ellipsis", async () => {
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".card *")]
+          .filter((element) => {
+            const style = getComputedStyle(element);
+            return (
+              style.overflowX === "hidden" &&
+              element.scrollWidth > element.clientWidth &&
+              (style.textOverflow !== "ellipsis" ||
+                [...element.children].some(
+                  (child) =>
+                    !getComputedStyle(child).display.startsWith("inline"),
+                ))
+            );
+          })
+          .map((element) =>
+            element.closest(".card").querySelector(".title").textContent.trim(),
+          ),
+      ),
+    ).toEqual([]);
+  });
+
   it("opens the navbar links from the menu button", async () => {
     const links = () =>
       page.$$eval(".navbar-start a", (elements) =>
