@@ -76,6 +76,15 @@ services:
         icon: "fas fa-cube"
         endpoint: "/dummy-data/minecraft"
         host: "mc.example.com"
+      - name: "Minecraft, another API"
+        type: "Minecraft"
+        logo: "assets/tools/sample.png"
+        endpoint: "/dummy-data/minecraft/mcapi"
+        host: "mc.example.com"
+        successCodes: [200, 404]
+        mapping:
+          icon: "favicon"
+          version: "version.name"
   - name: "Downloads"
     icon: "fas fa-download"
     items:
