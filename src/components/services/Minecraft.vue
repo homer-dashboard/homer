@@ -4,8 +4,12 @@
 
 <script>
 import service from "@/mixins/service.js";
+import { readJsonField } from "@/utils/json.js";
 
 const MCSRVSTAT_API = "https://api.mcsrvstat.us/3";
+
+const text = (value) =>
+  typeof value === "string" ? value.replace(/§./g, "").trim() : null;
 
 // card-contract: off fetch -- a third-party public API, which rejects the proxy credentials and headers
 export default {
@@ -17,22 +21,21 @@ export default {
   }),
   computed: {
     online() {
-      return !this.serverError && this.server?.online === true;
+      return !this.serverError && this.field("online") === true;
     },
     displayItem() {
       const icon =
-        this.item.useServerIcon !== false && this.online && this.server.icon;
+        this.item.useServerIcon !== false && this.online && this.field("icon");
       return icon ? { ...this.item, logo: icon } : this.item;
     },
     subtitle() {
       if (!this.online) {
         return null;
       }
-      const { software, version, players } = this.server;
       return [
-        `${players?.online ?? 0}/${players?.max ?? 0} players`,
-        software,
-        version,
+        `${this.field("players.online") ?? 0}/${this.field("players.max") ?? 0} players`,
+        text(this.field("software")),
+        text(this.field("version")),
       ]
         .filter(Boolean)
         .join(" | ");
@@ -47,6 +50,9 @@ export default {
     },
   },
   methods: {
+    field(name) {
+      return readJsonField(this.server, this.item.mapping?.[name] ?? name);
+    },
     fetchData() {
       if (!this.requireConfig("host")) {
         return;
@@ -55,7 +61,10 @@ export default {
       return this.load(
         fetch(`${api}/${this.item.host}`)
           .then((response) => {
-            if (!response.ok) {
+            const success = Array.isArray(this.item.successCodes)
+              ? this.item.successCodes.includes(response.status)
+              : response.ok;
+            if (!success) {
               throw new Error(
                 `Failed to fetch resource: (${response.status} error)`,
               );
