@@ -66,17 +66,19 @@ describe("features page", () => {
     ).toEqual({ logo: false, icon: true, fits: true });
   });
 
-  it("styles groups: class, logo, and a group without a header", async () => {
+  it("styles groups: classes, logo, and a group without a header", async () => {
     expect(
       await page.evaluate(() => ({
-        groupClass: !!document.querySelector(".highlight-purple"),
+        groupClasses: ["purple", "green", "orange", "blue"].filter((color) =>
+          document.querySelector(`.highlight-${color}`),
+        ),
         groupLogo: !!document.querySelector("h2 img"),
         groups: [...document.querySelectorAll("h2")]
           .map((heading) => heading.textContent.trim())
           .filter(Boolean),
       })),
     ).toEqual({
-      groupClass: true,
+      groupClasses: ["purple", "green", "orange", "blue"],
       groupLogo: true,
       groups: ["Cards and links", "Smart card options", "Long subtitles"],
     });
@@ -117,6 +119,30 @@ describe("features page", () => {
       stylesheet: "rgb(255, 255, 255)",
       noLink: true,
       copyButton: true,
+    });
+  });
+
+  it("keeps three quick links and a long tag on one line", async () => {
+    const lane = await page.evaluate(() => {
+      const card = [...document.querySelectorAll(".card")].find(
+        (element) =>
+          element.querySelector(".title")?.textContent.trim() === "Quick links",
+      );
+      const links = [...card.querySelectorAll(".quicklinks a")];
+      const tops = links.map((link) => link.getBoundingClientRect().top);
+      return {
+        links: links.map((link) => link.textContent.trim()),
+        tag: card.querySelector(".tag-text").textContent,
+        lines: new Set(tops).size,
+        tagWidth: card.querySelector(".tag-slot").offsetWidth >= 32,
+      };
+    });
+
+    expect(lane).toEqual({
+      links: ["📖 Docs", "🐛 Issues", "🚀 Releases"],
+      tag: "#documentation-and-community",
+      lines: 1,
+      tagWidth: true,
     });
   });
 

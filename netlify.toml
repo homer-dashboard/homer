@@ -1,0 +1,8 @@
+[context.deploy-preview]
+  command = """\
+    pnpm build && \
+    cp -R dummy-data dist/ && \
+    cp dummy-data/demo.yml dist/assets/config.yml && \
+    for page in dummy-data/demo-*.yml; do cp "$page" "dist/assets/${page#dummy-data/demo-}"; done\
+    """
+  publish = "dist"

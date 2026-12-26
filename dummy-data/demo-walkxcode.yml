@@ -1,0 +1,69 @@
+---
+title: "Walkxcode"
+subtitle: "The walkxcode theme, in light mode, with automatic columns"
+documentTitle: "Homer demo: walkxcode"
+theme: walkxcode
+columns: "auto"
+message: {}
+
+defaults:
+  colorTheme: light
+
+links:
+  - name: "Home"
+    icon: "fas fa-house"
+    url: "#"
+  - name: "Features"
+    icon: "fas fa-list-check"
+    url: "#features"
+  - name: "Minimal"
+    icon: "fas fa-eye-slash"
+    url: "#minimal"
+  - name: "Public demo"
+    icon: "fas fa-globe"
+    url: "#public"
+  - name: "Homer on GitHub"
+    icon: "fab fa-github"
+    url: "https://github.com/homer-dashboard/homer"
+    target: "_blank"
+
+services:
+  - name: "Monitoring"
+    icon: "fas fa-heart-pulse"
+    items:
+      - name: "Healthchecks"
+        type: "Healthchecks"
+        icon: "fas fa-clipboard-check"
+        endpoint: "/dummy-data/healthchecks"
+        apikey: "demo"
+      - name: "NetAlertX"
+        type: "NetAlertx"
+        icon: "fas fa-network-wired"
+        endpoint: "/dummy-data/netalertx"
+      - name: "Traefik"
+        type: "Traefik"
+        icon: "fas fa-route"
+        endpoint: "/dummy-data/traefik"
+
+  - name: "Links"
+    icon: "fas fa-link"
+    items:
+      - name: "Homer on GitHub"
+        icon: "fab fa-github"
+        subtitle: "A tag and quick links on the theme's cards"
+        tag: "code"
+        tagstyle: "is-info"
+        url: "https://github.com/homer-dashboard/homer"
+        target: "_blank"
+        quick:
+          - name: "Issues"
+            url: "https://github.com/homer-dashboard/homer/issues"
+            icon: "fas fa-bug"
+            target: "_blank"
+          - name: "Releases"
+            url: "https://github.com/homer-dashboard/homer/releases"
+            target: "_blank"
+      - name: "Back to the demo"
+        icon: "fas fa-arrow-left"
+        subtitle: "Every smart card, in the default theme"
+        url: "#"
