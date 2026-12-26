@@ -76,7 +76,7 @@ describe("connectivity check timers", () => {
   beforeAll(async () => {
     ({ page } = await open(`${base}#minimal`));
     await page.clock.install();
-    page.on("request", (request) => {
+    page.on("requestfinished", (request) => {
       if (aliveCheck(new URL(request.url()))) checks++;
     });
     await page.reload({ waitUntil: "networkidle" });
