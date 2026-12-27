@@ -10,11 +10,33 @@ message: {}
 
 colors:
   light:
-    link: "#b5422e"
+    highlight-primary: "#b5422e"
+    highlight-secondary: "#d9603b"
+    highlight-hover: "#e0784f"
+    background: "#fdf2e9"
     card-background: "#fff7ed"
+    text: "#3b2a20"
+    text-header: "#fff7ed"
+    text-title: "#2a1d17"
+    text-subtitle: "#7a5a48"
+    card-shadow: "rgba(181, 66, 46, 0.25)"
+    link: "#b5422e"
+    link-hover: "#7f2d1f"
+    background-image: "assets/themes/walkxcode/wallpaper-light.webp"
   dark:
-    link: "#f08a5d"
+    highlight-primary: "#f08a5d"
+    highlight-secondary: "#c8643a"
+    highlight-hover: "#f4a47f"
+    background: "#1c1410"
     card-background: "#2a1d17"
+    text: "#f3e6dc"
+    text-header: "#1c1410"
+    text-title: "#fff7ed"
+    text-subtitle: "#c9a58f"
+    card-shadow: "rgba(0, 0, 0, 0.5)"
+    link: "#f08a5d"
+    link-hover: "#f7b08f"
+    background-image: "assets/themes/walkxcode/wallpaper.webp"
 
 services:
   - items:
@@ -24,5 +46,5 @@ services:
         url: "#"
       - name: "Features page"
         icon: "fas fa-list-check"
-        subtitle: "This page uses neon with custom colors"
+        subtitle: "This page uses neon with every custom color and a background image"
         url: "#features"

@@ -1004,15 +1004,20 @@ Displays the Seerr version as the subtitle, with icons next to it when an update
 
 ## SpeedtestTracker
 
-Displays the download and upload speeds in Mbit/s and the ping in ms.
+Displays the download and upload speeds in Mbit/s (Gbit/s on faster lines) and the ping in ms.
 
 ```yaml
 - name: "Speedtest Tracker"
   type: "SpeedtestTracker"
   logo: "assets/tools/sample.png"
   url: https://my-service.url
+  apikey: "<---insert-api-token-here--->" # Recommended, see below
   hide: [] # Optional: badges to hide: "serverError".
 ```
+
+**API token**: With an `apikey`, the card reads the latest completed result from the Speedtest Tracker v1 API. Create a token with the **Read Results** ability on `/admin/api-tokens`. The token is sent from the browser, so anyone who can open Homer can read it: give it no other ability.
+
+Without an `apikey`, the card uses the legacy `/api/speedtest/latest` endpoint, which also works with [henrywhitaker3/Speedtest-Tracker](https://github.com/henrywhitaker3/Speedtest-Tracker). [alexjustesen/speedtest-tracker](https://github.com/alexjustesen/speedtest-tracker) has deprecated that endpoint and will remove it. It already fails for the first 15 minutes of every hour, see [Deprecations](https://docs.speedtest-tracker.dev/api/deprecations).
 
 ## Tautulli
 

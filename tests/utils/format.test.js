@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   capCount,
   displayCount,
@@ -60,17 +60,29 @@ describe("numeric labels", () => {
 });
 
 describe("displayRate", () => {
-  it("scales bytes per second by thousands", () => {
+  beforeEach(() => {
     const NumberFormat = Intl.NumberFormat;
     vi.spyOn(Intl, "NumberFormat").mockImplementation(
       (_locale, options) => new NumberFormat("en-US", options),
     );
+  });
 
+  it("scales bytes per second by thousands", () => {
     expect(displayRate(undefined)).toBe("0 B/s");
     expect(displayRate(999)).toBe("999 B/s");
+    expect(displayRate(1000)).toBe("1 KB/s");
+    expect(displayRate(999999)).toBe("1 MB/s");
     expect(displayRate(1500)).toBe("1.5 KB/s");
     expect(displayRate(1234567)).toBe("1.23 MB/s");
     expect(displayRate(5e15)).toBe("5,000 TB/s");
+  });
+
+  it("shows bits per second on request, and bytes for any other unit", () => {
+    expect(displayRate(100, "bit")).toBe("800 bit/s");
+    expect(displayRate(5306529, "bit")).toBe("42.45 Mbit/s");
+    expect(displayRate(150000000, "bit")).toBe("1.2 Gbit/s");
+    expect(displayRate(1500, "bits")).toBe("1.5 KB/s");
+    expect(displayRate(1500, "constructor")).toBe("1.5 KB/s");
   });
 });
 
