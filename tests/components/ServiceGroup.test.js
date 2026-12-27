@@ -41,6 +41,14 @@ describe("ServiceGroup", () => {
     expect(wrapper.classes()).toContain("is-hidden");
   });
 
+  it("makes room for a title in the columns layout only", async () => {
+    const wrapper = mountGroup({ titleSpace: true });
+    expect(wrapper.classes()).toContain("has-title-space");
+
+    await wrapper.setProps({ isVertical: false });
+    expect(wrapper.classes()).toEqual(["is-contents"]);
+  });
+
   it("keeps its services when the layout changes", async () => {
     const wrapper = mountGroup();
     const before = cards(wrapper).map((card) => card.vm);

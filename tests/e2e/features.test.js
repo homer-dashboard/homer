@@ -17,7 +17,7 @@ describe("features page", () => {
     ).toEqual(["external-config"]);
   });
 
-  it("applies the page's defaults, links and message", async () => {
+  it("applies the page's defaults and message, keeping the demo's links", async () => {
     expect(
       await page.evaluate(() => {
         const app = document.querySelector("#app");
@@ -42,7 +42,15 @@ describe("features page", () => {
       dark: true,
       iconWidth: true,
       list: true,
-      links: ["Home", "Minimal"],
+      links: [
+        "Main",
+        "Packed",
+        "Features",
+        "Minimal",
+        "Walkxcode",
+        "Public demo",
+        "Homer on GitHub",
+      ],
       message: "Static message",
       messageStyle: true,
     });

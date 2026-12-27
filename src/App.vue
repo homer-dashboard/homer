@@ -73,9 +73,15 @@
           <Message :item="config.message" />
 
           <!-- Unified layout -->
-          <div
+          <ServiceGroups
             ref="groups"
-            :class="['columns', 'is-multiline', { 'layout-vertical': vlayout }]"
+            :services="config.services"
+            :columns="config.columns"
+            :packed-columns="config.packedColumns"
+            :proxy="config.proxy"
+            :filter="shownFilter"
+            :vertical="vlayout"
+            :page="currentPage"
           >
             <GroupHeader
               v-if="shownFilter"
@@ -83,17 +89,7 @@
               :group="{ name: shownFilter, icon: 'fas fa-search' }"
               class="column is-full group-title"
             />
-            <ServiceGroup
-              v-for="(group, groupIndex) in config.services"
-              :key="`${currentPage}-${groupIndex}`"
-              :group="group"
-              :is-vertical="vlayout"
-              :proxy="config.proxy"
-              :columns="config.columns"
-              :group-index="groupIndex"
-              :filter="shownFilter"
-            />
-          </div>
+          </ServiceGroups>
         </div>
       </div>
     </section>
@@ -127,7 +123,7 @@ import { firstMatch } from "@/utils/search.js";
 import Navbar from "./components/Navbar.vue";
 import GetStarted from "./components/GetStarted.vue";
 import ConnectivityChecker from "./components/ConnectivityChecker.vue";
-import ServiceGroup from "./components/ServiceGroup.vue";
+import ServiceGroups from "./components/ServiceGroups.vue";
 import GroupHeader from "./components/GroupHeader.vue";
 import Message from "./components/Message.vue";
 import SearchInput from "./components/SearchInput.vue";
@@ -145,7 +141,7 @@ export default {
     Navbar,
     GetStarted,
     ConnectivityChecker,
-    ServiceGroup,
+    ServiceGroups,
     GroupHeader,
     Message,
     SearchInput,
@@ -360,7 +356,7 @@ export default {
       }
     },
     switchLayout: function (vertical) {
-      const groups = this.$refs.groups;
+      const groups = this.$refs.groups?.$el;
       this.requestedLayout = vertical;
       this.restyle(groups ? [groups] : [], () => {
         this.vlayout = this.requestedLayout;

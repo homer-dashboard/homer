@@ -65,6 +65,8 @@ describe("demo page", () => {
       logo: true,
       footer: "Homer demo: every card runs on mock data.",
       links: [
+        "Main",
+        "Packed",
         "Features",
         "Minimal",
         "Walkxcode",
@@ -206,6 +208,8 @@ describe("demo page on a phone", () => {
     await expect
       .poll(links)
       .toEqual([
+        "Main",
+        "Packed",
         "Features",
         "Minimal",
         "Walkxcode",

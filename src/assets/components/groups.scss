@@ -1,0 +1,45 @@
+body #main-section {
+  .group-stack {
+    flex: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .layout-vertical {
+    @media screen and (min-width: 769px), print {
+      .column.has-title-space::before {
+        content: "";
+        display: block;
+        height: calc(1.2rem + 1.3rem * 1.5 + 0.75rem + 0.5rem);
+      }
+
+      .group-stack > .column {
+        > h2.group-title:has(> .group-logo) {
+          margin-top: calc(1.2rem + 1.3rem * 1.5 - 48px);
+        }
+
+        + .column {
+          > h2.group-title {
+            margin-top: max(
+              -1.5rem,
+              var(--card-height) - 1.5rem - 1.3rem * 1.5 - 0.75rem - 0.5rem
+            );
+          }
+
+          > h2.group-title:has(> .group-logo) {
+            margin-top: max(
+              -1.5rem,
+              var(--card-height) - 1.5rem - 48px - 0.75rem - 0.5rem
+            );
+          }
+
+          &.has-title-space::before {
+            height: calc(var(--card-height) - 1.5rem);
+          }
+        }
+      }
+    }
+  }
+}

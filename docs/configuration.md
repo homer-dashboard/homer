@@ -45,6 +45,7 @@ navbar: true # Set to false to hide the navbar
 footer: '<p>Created with <span class="has-text-danger">❤️</span> with <a href="https://bulma.io/">bulma</a>, <a href="https://vuejs.org/">vuejs</a> & <a href="https://fontawesome.com/">font awesome</a> // Fork me on <a href="https://github.com/homer-dashboard/homer"><i class="fab fa-github-alt"></i></a></p>' # set false if you want to hide it.
 
 columns: "3" # "auto" or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)
+packedColumns: false # Set to true to stack the groups in columns instead of rows, so short groups leave no gaps (columns layout only, with a set number of columns, not "auto")
 connectivityCheck: true # whether you want to display a message when the apps are not accessible anymore (VPN disconnected for example).
                         # You should set it to true when using an authentication proxy, it also reloads the page when the check is redirected or answered with a 401 or 403.
 # Optional: change how often it checks, see "Connectivity checks" below.

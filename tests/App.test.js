@@ -3,6 +3,7 @@ import { flushPromises, shallowMount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { stringify } from "yaml";
 import App from "@/App.vue";
+import ServiceGroups from "@/components/ServiceGroups.vue";
 import ServiceGroup from "@/components/ServiceGroup.vue";
 import GroupHeader from "@/components/GroupHeader.vue";
 import SettingToggle from "@/components/SettingToggle.vue";
@@ -32,15 +33,29 @@ const ConnectivityChecker = {
 
 const mountApp = async (stubs) => {
   const wrapper = shallowMount(App, {
-    global: { stubs: { ConnectivityChecker, ...stubs } },
+    global: {
+      stubs: {
+        ConnectivityChecker,
+        ServiceGroups: false,
+        teleport: false,
+        ...stubs,
+      },
+    },
   });
   await flushPromises();
   return wrapper;
 };
 
+let screen;
+
 beforeEach(() => {
   window.location.hash = "";
   checkOffline.mockClear();
+  screen = { matches: true };
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query) => (query.startsWith("screen") ? screen : { matches: true })),
+  );
   vi.spyOn(console, "info").mockImplementation(() => {});
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
@@ -446,6 +461,26 @@ describe("layout switch", () => {
     localStorage.clear();
   });
 
+  it("fades the groups through the switch", async () => {
+    const faded = [];
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    Element.prototype.animate = function () {
+      faded.push(this);
+      return { finished: Promise.resolve(), cancel: () => {} };
+    };
+    serve({ [ROOT]: { body: "title: Home\n" } });
+    const app = await mountApp({
+      Navbar: { template: "<nav><slot /></nav>" },
+      SettingToggle: false,
+    });
+
+    await app.findComponent(SettingToggle).trigger("click");
+    await flushPromises();
+
+    expect(faded[0]).toBe(app.find(".columns").element);
+    expect(app.find(".columns").classes()).not.toContain("layout-vertical");
+  });
+
   it("applies the layout of a page opened mid-switch", async () => {
     const fading = [];
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -475,5 +510,80 @@ describe("layout switch", () => {
     await settle();
 
     expect(app.find(".columns").classes()).not.toContain("layout-vertical");
+  });
+});
+
+const group = (name, count) => ({
+  ...(name && { name }),
+  items: Array.from({ length: count }, (_, index) => ({
+    name: `${name || "Card"} ${index}`,
+  })),
+});
+
+const mountAttached = async (config) => {
+  serve({ [ROOT]: { body: stringify(config) } });
+  const wrapper = shallowMount(App, {
+    global: {
+      stubs: { ConnectivityChecker, ServiceGroups: false, teleport: false },
+    },
+    attachTo: document.body,
+  });
+  await flushPromises();
+  return wrapper;
+};
+
+describe("groups", () => {
+  const services = [
+    group("Media", 5),
+    group("Monitoring", 1),
+    group("Network", 1),
+    group("Home", 1),
+  ];
+  const config = { columns: "3", packedColumns: true, services };
+
+  const stacks = (app) => {
+    const groups = app.findAllComponents(ServiceGroup);
+    const label = (element) =>
+      groups.find((wrapper) => wrapper.element === element).props("group").name;
+    return app
+      .findAll(".group-stack")
+      .map((stack) => [...stack.element.children].map(label));
+  };
+
+  it("hands the page's groups and options to the grid", async () => {
+    const app = await mountAttached({
+      ...config,
+      proxy: { useCredentials: true },
+    });
+
+    expect(app.findComponent(ServiceGroups).props()).toMatchObject({
+      services,
+      columns: "3",
+      packedColumns: true,
+      proxy: { useCredentials: true },
+      filter: "",
+      vertical: true,
+      page: "default",
+    });
+  });
+
+  it("keeps the groups in their order on another page", async () => {
+    const app = await mountAttached(config);
+    serve({
+      [ROOT]: { body: stringify(config) },
+      "assets/media.yml": { body: "subtitle: Media\n" },
+    });
+
+    window.location.hash = "#media";
+    await app.vm.buildDashboard();
+    await flushPromises();
+
+    expect(app.vm.currentPage).toBe("media");
+    expect(app.findComponent(ServiceGroups).props("page")).toBe("media");
+    expect(stacks(app)).toEqual([
+      ["Media"],
+      ["Monitoring", "Home"],
+      ["Network"],
+    ]);
   });
 });

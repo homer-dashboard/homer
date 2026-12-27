@@ -1,7 +1,9 @@
 <template>
   <div
     :class="[
-      isVertical ? ['column', columnClass] : 'is-contents',
+      isVertical
+        ? ['column', columnClass, { 'has-title-space': titleSpace }]
+        : 'is-contents',
       { 'is-hidden': !shown },
     ]"
   >
@@ -29,6 +31,7 @@
 <script>
 import { fade } from "@/utils/motion.js";
 import { matches } from "@/utils/search.js";
+import { columnCount } from "@/utils/packing.js";
 import Service from "./Service.vue";
 import GroupHeader from "./GroupHeader.vue";
 
@@ -40,10 +43,8 @@ export default {
   },
   computed: {
     columnClass() {
-      const n = Number(this.columns);
-      return Number.isInteger(n) && n > 0 && 12 % n === 0
-        ? `is-${12 / n}`
-        : "is-auto";
+      const count = columnCount(this.columns);
+      return count ? `is-${12 / count}` : "is-auto";
     },
     itemsShown() {
       return (this.group.items ?? []).map((item) =>
@@ -88,6 +89,10 @@ export default {
     filter: {
       type: String,
       default: "",
+    },
+    titleSpace: {
+      type: Boolean,
+      default: false,
     },
   },
 };

@@ -25,6 +25,12 @@ message:
   content: "Shown until the remote message loads."
 
 links:
+  - name: "Main"
+    icon: "fas fa-house"
+    url: "#"
+  - name: "Packed"
+    icon: "fas fa-layer-group"
+    url: "#packed"
   - name: "Features"
     icon: "fas fa-list-check"
     url: "#features"

@@ -8,8 +8,9 @@ This directory holds sample API responses, so smart cards can be developed and t
 pnpm demo
 ```
 
-This starts the development server with `demo.yml` as the configuration. Its navbar links to four more pages, and any `demo-<page>.yml` is served as `#<page>`:
+This starts the development server with `demo.yml` as the configuration. Every page but `#minimal` and `#public` shares its navbar, which links back to it as Main and to five more pages, and any `demo-<page>.yml` is served as `#<page>`:
 
+- `#packed` (`demo-packed.yml`) is the same dashboard with `packedColumns: true`.
 - `#features` (`demo-features.yml`, which loads `external/features.yml`) covers every option outside the smart cards.
 - `#minimal` (`demo-minimal.yml`) hides the header, navbar and footer, and sets every custom color.
 - `#walkxcode` (`demo-walkxcode.yml`) uses the walkxcode theme in light mode, with automatic columns.

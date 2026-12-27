@@ -481,6 +481,10 @@
       "description": "'auto' or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)",
       "format": "integer"
     },
+    "packedColumns": {
+      "type": "boolean",
+      "description": "Stacks the groups in columns instead of rows, so short groups leave no gaps. Applies to the columns layout only, with a set number of columns (not auto). Defaults to false"
+    },
     "connectivityCheck": {
       "anyOf": [
         { "type": "boolean" },
