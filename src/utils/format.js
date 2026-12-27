@@ -1,4 +1,7 @@
-const RATE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+const RATE_UNITS = {
+  B: { factor: 1, units: ["B", "KB", "MB", "GB", "TB"] },
+  bit: { factor: 8, units: ["bit", "Kbit", "Mbit", "Gbit", "Tbit"] },
+};
 const SIZE_UNITS = ["KiB", "MiB", "GiB", "TiB"];
 
 export function capCount(value, max = 99) {
@@ -29,18 +32,21 @@ export function displayTemperature(value, unit = "°C", fractionDigits = 1) {
     : null;
 }
 
-export function displayRate(bytesPerSecond) {
-  let rate = bytesPerSecond || 0;
-  let unit = 0;
+export function displayRate(bytesPerSecond, unit = "B") {
+  const { factor, units } = Object.hasOwn(RATE_UNITS, unit)
+    ? RATE_UNITS[unit]
+    : RATE_UNITS.B;
+  let rate = (bytesPerSecond || 0) * factor;
+  let index = 0;
 
-  while (rate > 1000 && unit < RATE_UNITS.length - 1) {
+  while (rate > 1000 && index < units.length - 1) {
     rate /= 1000;
-    unit++;
+    index++;
   }
 
   return `${Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(
     rate,
-  )} ${RATE_UNITS[unit]}/s`;
+  )} ${units[index]}/s`;
 }
 
 export function displaySize(bytes) {

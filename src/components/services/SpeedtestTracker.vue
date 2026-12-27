@@ -1,8 +1,8 @@
 <template>
   <Generic :item="item" :badges="badges">
     <template v-if="speedtest && !serverError" #subtitle>
-      <i class="fas fa-arrow-down"></i> {{ download }} Mbit/s |
-      <i class="fas fa-arrow-up"></i> {{ upload }} Mbit/s |
+      <i class="fas fa-arrow-down"></i> {{ download }} |
+      <i class="fas fa-arrow-up"></i> {{ upload }} |
       <i class="fas fa-stopwatch"></i> {{ ping }}
     </template>
   </Generic>
@@ -10,7 +10,9 @@
 
 <script>
 import service from "@/mixins/service.js";
-import { displayLatency } from "@/utils/format.js";
+import { displayLatency, displayRate } from "@/utils/format.js";
+
+const BYTES_PER_MEGABIT = 125000;
 
 export default {
   name: "SpeedtestTracker",
@@ -24,10 +26,10 @@ export default {
       return [this.connectionBadge()];
     },
     download: function () {
-      return this.format(this.speedtest?.download);
+      return this.rate(this.speedtest?.download);
     },
     upload: function () {
-      return this.format(this.speedtest?.upload);
+      return this.rate(this.speedtest?.upload);
     },
     ping: function () {
       return displayLatency(parseFloat(this.speedtest?.ping)) ?? "n/a";
@@ -52,20 +54,17 @@ export default {
         this.fetch("/api/v1/results/latest?filter[status]=completed", {
           headers,
         }).then(({ data }) => {
-          this.speedtest = {
-            download: this.bytesToMbits(data.download),
-            upload: this.bytesToMbits(data.upload),
-            ping: data.ping,
-          };
+          this.speedtest = data;
         }),
       );
     },
-    bytesToMbits: function (bytesPerSecond) {
-      return bytesPerSecond == null ? null : (bytesPerSecond * 8) / 1000000;
-    },
-    format: function (value) {
+    rate: function (value) {
       const number = parseFloat(value);
-      return Number.isFinite(number) ? number.toFixed(1) : "n/a";
+      if (!Number.isFinite(number)) return "n/a";
+      return displayRate(
+        this.item.apikey ? number : number * BYTES_PER_MEGABIT,
+        "bit",
+      );
     },
   },
 };

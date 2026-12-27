@@ -1004,7 +1004,7 @@ Displays the Seerr version as the subtitle, with icons next to it when an update
 
 ## SpeedtestTracker
 
-Displays the download and upload speeds in Mbit/s and the ping in ms.
+Displays the download and upload speeds in Mbit/s (Gbit/s on faster lines) and the ping in ms.
 
 ```yaml
 - name: "Speedtest Tracker"
