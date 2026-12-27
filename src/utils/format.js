@@ -39,7 +39,7 @@ export function displayRate(bytesPerSecond, unit = "B") {
   let rate = (bytesPerSecond || 0) * factor;
   let index = 0;
 
-  while (rate > 1000 && index < units.length - 1) {
+  while (Math.round(rate * 100) / 100 >= 1000 && index < units.length - 1) {
     rate /= 1000;
     index++;
   }
