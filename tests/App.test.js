@@ -43,6 +43,41 @@ beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 
+describe("custom scripts", () => {
+  it("loads after rendering and does not duplicate scripts on a rebuild", async () => {
+    serve({
+      [ROOT]: {
+        body: stringify({
+          title: "Custom scripts",
+          scripts: "assets/custom.js",
+        }),
+      },
+    });
+    const appended = [];
+    const appendChild = document.head.appendChild.bind(document.head);
+    vi.spyOn(document.head, "appendChild").mockImplementation((node) => {
+      if (node.tagName === "SCRIPT") {
+        appended.push(document.querySelector("#app h1")?.textContent);
+      }
+      return appendChild(node);
+    });
+    const app = shallowMount(App, {
+      attachTo: document.body,
+      global: { stubs: { ConnectivityChecker } },
+    });
+    try {
+      await flushPromises();
+      await app.vm.buildDashboard();
+      expect(appended).toEqual(["Custom scripts"]);
+    } finally {
+      app.unmount();
+      document.head
+        .querySelectorAll('script[src$="assets/custom.js"]')
+        .forEach((script) => script.remove());
+    }
+  });
+});
+
 describe("getConfig", () => {
   it.each([
     ["is missing", { status: 404 }],

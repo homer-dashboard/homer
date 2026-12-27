@@ -519,6 +519,13 @@
       },
       "description": "Will load custom CSS files. Especially useful for custom icon sets. Entries are paths to the stylesheets"
     },
+    "scripts": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ],
+      "description": "Optional custom JavaScript URLs. Loads classic scripts after rendering, in order, once per page load. Only load trusted scripts."
+    },
     "colors": {
       "$ref": "#/definitions/Colors"
     },

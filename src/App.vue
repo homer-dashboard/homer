@@ -252,6 +252,16 @@ export default {
         }
         this.createStylesheet(stylesheet);
       }
+
+      await this.$nextTick();
+      if (build === this.builds && this.config.scripts) {
+        const scripts = Array.isArray(this.config.scripts)
+          ? this.config.scripts
+          : [this.config.scripts];
+        for (const file of scripts) {
+          this.createScript(file);
+        }
+      }
     },
     getConfig: function (source = "assets/config.yml", chain = []) {
       const { url, ...item } =
@@ -345,6 +355,18 @@ export default {
       let style = document.createElement("style");
       style.appendChild(document.createTextNode(css));
       document.head.appendChild(style);
+    },
+    createScript: function (src) {
+      const script = document.createElement("script");
+      script.src = src;
+      if ([...document.scripts].some((entry) => entry.src === script.src))
+        return;
+      script.async = false;
+      script.onerror = () => {
+        script.remove();
+        console.warn(`Couldn't load custom script: ${src}`);
+      };
+      document.head.appendChild(script);
     },
   },
 };
