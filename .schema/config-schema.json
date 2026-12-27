@@ -115,6 +115,10 @@
         "iconWidth": {
           "enum": ["auto", "fixed"],
           "description": "Icon width, either 'auto' (default, each icon keeps its natural width) or 'fixed' (the Font Awesome 7 look, every icon gets the same width)"
+        },
+        "collapsed": {
+          "type": "boolean",
+          "description": "Makes every named group collapsible, starting collapsed (true) or expanded (false)"
         }
       },
       "title": "Defaults"
@@ -269,6 +273,10 @@
           "type": "string",
           "description": "Optional css class to add on the service group. Example 'highlight-purple'"
         },
+        "collapsed": {
+          "type": "boolean",
+          "description": "Makes this group collapsible, starting collapsed (true) or expanded (false). Overrides defaults.collapsed"
+        },
         "items": {
           "type": "array",
           "items": {
@@ -323,6 +331,10 @@
         "type": {
           "type": "string",
           "description": "Optional, loads a specific component that provides extra features. MUST MATCH a file name (without file extension) available in `src/components/services`"
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Keeps the card visible when its group is collapsed"
         },
         "class": {
           "type": "string",
@@ -481,9 +493,13 @@
       "description": "'auto' or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)",
       "format": "integer"
     },
-    "packedColumns": {
+    "collapsible": {
       "type": "boolean",
-      "description": "Stacks the groups in columns instead of rows, so short groups leave no gaps. Applies to the columns layout only, with a set number of columns (not auto). Defaults to false"
+      "description": "Set to false to turn off collapsing on this page, whatever the groups set. A page reusing the main page's groups can set it back to true"
+    },
+    "packedColumns": {
+      "enum": [true, false, "auto"],
+      "description": "true stacks the groups in columns instead of rows, so short groups leave no gaps, false keeps them in rows, and auto (the default) stacks them only on a page with a collapsible group. Needs the columns layout and a number of columns, not auto"
     },
     "connectivityCheck": {
       "anyOf": [

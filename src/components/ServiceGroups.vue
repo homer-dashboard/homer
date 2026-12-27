@@ -28,6 +28,8 @@
         :group-index="groupIndex"
         :filter="filter"
         :title-space="titleSpace[groupIndex]"
+        :page="page"
+        :collapsed="filter ? null : collapsedFor(group)"
       />
     </Teleport>
   </div>
@@ -71,6 +73,12 @@ export default {
       type: String,
       default: "default",
     },
+    collapsible: {
+      default: null,
+    },
+    collapsedByDefault: {
+      default: null,
+    },
   },
   data: () => ({
     wide: true,
@@ -83,14 +91,22 @@ export default {
       const count = columnCount(this.columns);
       return count > 1 ? count : 0;
     },
+    collapsing() {
+      return this.groups.some((group) => this.collapsedFor(group) !== null);
+    },
     packing() {
-      if (!this.packedColumns || !this.rowLength) {
+      const packed = this.packedColumns ?? "auto";
+      if (!(packed === "auto" ? this.collapsing : packed) || !this.rowLength) {
         return null;
       }
       const named = this.groups.some((group) => group.name);
-      const weights = this.groups.map(
-        (group) => (named ? 1 : 0) + (group.items?.length ?? 0),
-      );
+      const weights = this.groups.map((group) => {
+        const folded = this.collapsedFor(group) === true;
+        return (
+          (named ? 1 : 0) +
+          (group.items ?? []).filter((item) => item.pinned || !folded).length
+        );
+      });
       return {
         count: this.rowLength,
         stackOf: pack(weights, this.rowLength),
@@ -129,6 +145,16 @@ export default {
   },
   beforeUnmount() {
     this.wideScreen.onchange = null;
+  },
+  methods: {
+    collapsedFor(group) {
+      const collapsed = group.collapsed ?? this.collapsedByDefault;
+      const hiding = (group.items ?? []).some((item) => !item.pinned);
+      if (this.collapsible === false || !group.name || !hiding) {
+        return null;
+      }
+      return typeof collapsed === "boolean" ? collapsed : null;
+    },
   },
 };
 </script>

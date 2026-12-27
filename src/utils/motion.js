@@ -1,10 +1,13 @@
 const DURATION = 300;
 const FADE_OUT = 100;
+const FADE_AWAY = 200;
 const timing = { duration: DURATION, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
 const MOVING = ".card-wrapper, .group-title";
 const PAGE = "#app > *";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const fadingOut = new WeakMap();
 
 const scrolling = () =>
   [...document.querySelectorAll(PAGE)].filter(
@@ -53,9 +56,96 @@ function glide(el, from, to) {
 const finished = (animations) =>
   Promise.allSettled(animations.map((animation) => animation.finished));
 
+const gliding = (elements) =>
+  elements
+    .flatMap((el) => el.getAnimations())
+    .filter(
+      (animation) =>
+        scripted(animation) &&
+        animation.playState === "running" &&
+        animation.effect.getKeyframes().some((frame) => "transform" in frame),
+    );
+
+export function cancelFadeOut(el) {
+  fadingOut.get(el)?.cancel();
+  fadingOut.delete(el);
+}
+
 export function fade(el) {
+  const out = fadingOut.get(el);
+  if (out?.playState === "running") {
+    fadingOut.delete(el);
+    out.reverse();
+    return;
+  }
+  cancelFadeOut(el);
   if (!reduced()) {
     el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }], timing);
+  }
+}
+
+export function fadeOut(el) {
+  if (reduced()) {
+    return Promise.resolve();
+  }
+  const animation = el.animate(
+    [{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }],
+    { ...timing, duration: FADE_AWAY, fill: "forwards" },
+  );
+  fadingOut.set(el, animation);
+  return animation.finished.then(
+    () => {},
+    () => {},
+  );
+}
+
+const folding = new WeakMap();
+
+function resize(elements, opening) {
+  const now = elements.map((el) =>
+    folding.has(el) ? el.getBoundingClientRect().height : null,
+  );
+  release(elements);
+  elements.forEach((el) => (el.style.overflow = "hidden"));
+  const full = elements.map((el) => el.offsetHeight);
+  elements.forEach((el) => (el.style.overflow = ""));
+  return elements.map((el, index) => {
+    const from = now[index] ?? (opening ? 0 : full[index]);
+    const to = opening ? full[index] : 0;
+    const animation = el.animate(
+      [
+        { overflow: "hidden", height: `${from}px` },
+        { overflow: "hidden", height: `${to}px` },
+      ],
+      { ...timing, fill: opening ? "none" : "forwards" },
+    );
+    folding.set(el, animation);
+    return animation;
+  });
+}
+
+export function midway() {
+  return reduced()
+    ? Promise.resolve()
+    : new Promise((resolve) => setTimeout(resolve, DURATION / 2));
+}
+
+export function release(elements) {
+  elements.forEach((el) => {
+    folding.get(el)?.cancel();
+    folding.delete(el);
+  });
+}
+
+export async function shut(elements) {
+  if (!reduced()) {
+    await finished(resize(elements, false));
+  }
+}
+
+export async function open(elements) {
+  if (!reduced()) {
+    await finished(resize(elements, true));
   }
 }
 
@@ -175,4 +265,9 @@ export async function rearrange(change) {
   });
   moving.forEach((el, index) => glide(el, from[index], after[index]));
   page.forEach((el) => slide(el, 0, clamped));
+  let running = gliding(moving);
+  while (running.length) {
+    await finished(running);
+    running = gliding(moving);
+  }
 }

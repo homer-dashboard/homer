@@ -33,13 +33,13 @@ describe("walkxcode page", () => {
       light: true,
       image: expect.stringContaining("wallpaper-light.webp"),
       links: [
-        "Main",
+        "Default",
         "Packed",
+        "Collapsible",
         "Features",
-        "Minimal",
         "Walkxcode",
+        "Minimal",
         "Public demo",
-        "Homer on GitHub",
       ],
     });
   });

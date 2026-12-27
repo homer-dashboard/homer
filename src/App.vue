@@ -82,6 +82,8 @@
             :filter="shownFilter"
             :vertical="vlayout"
             :page="currentPage"
+            :collapsible="config.collapsible"
+            :collapsed-by-default="config.defaults.collapsed"
           >
             <GroupHeader
               v-if="shownFilter"

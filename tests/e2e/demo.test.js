@@ -65,16 +65,26 @@ describe("demo page", () => {
       logo: true,
       footer: "Homer demo: every card runs on mock data.",
       links: [
-        "Main",
+        "Default",
         "Packed",
+        "Collapsible",
         "Features",
-        "Minimal",
         "Walkxcode",
+        "Minimal",
         "Public demo",
-        "Homer on GitHub (_blank)",
       ],
       columns: true,
     });
+  });
+
+  it("leaves its groups open, showing no chevron or thumbtack", async () => {
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelectorAll(".group-toggle, .card-pin, .is-foldable")
+            .length,
+      ),
+    ).toBe(0);
   });
 
   it("maps and sanitizes the remote message", async () => {
@@ -208,13 +218,13 @@ describe("demo page on a phone", () => {
     await expect
       .poll(links)
       .toEqual([
-        "Main",
+        "Default",
         "Packed",
+        "Collapsible",
         "Features",
-        "Minimal",
         "Walkxcode",
+        "Minimal",
         "Public demo",
-        "Homer on GitHub",
       ]);
     await page.tap(".navbar-brand a");
     await expect.poll(links).toEqual([]);

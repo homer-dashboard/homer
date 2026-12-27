@@ -18,6 +18,7 @@ export default {
   provide() {
     return {
       cardShown: computed(() => this.shown),
+      cardFold: computed(() => this.fold),
     };
   },
   props: {
@@ -26,6 +27,10 @@ export default {
     shown: {
       type: Boolean,
       default: true,
+    },
+    fold: {
+      type: String,
+      default: null,
     },
   },
   computed: {

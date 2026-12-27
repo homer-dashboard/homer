@@ -239,3 +239,179 @@ describe("title space", () => {
     expect(spaces(wrapper)).toEqual([false, false, false, false]);
   });
 });
+
+describe("collapsing", () => {
+  beforeEach(() => localStorage.clear());
+
+  const groupProps = (wrapper, name) =>
+    groups(wrapper).map((item) => item.props(name));
+
+  const stacks = (wrapper) => {
+    const label = (element) =>
+      groups(wrapper)
+        .find((item) => item.element === element)
+        .props("group").name;
+    return wrapper
+      .findAll(".group-stack")
+      .map((stack) => [...stack.element.children].map(label));
+  };
+
+  it("lets collapsedByDefault make every group collapsible, unless it sets its own", () => {
+    const wrapper = mountGroups({
+      page: "media",
+      collapsedByDefault: true,
+      services: [group("Media", 2), { ...group("Ops", 1), collapsed: false }],
+    });
+
+    expect(groupProps(wrapper, "collapsed")).toEqual([true, false]);
+    expect(groupProps(wrapper, "page")).toEqual(["media", "media"]);
+  });
+
+  it("turns collapsing off with collapsible: false, whatever the groups set", () => {
+    const wrapper = mountGroups({
+      collapsible: false,
+      collapsedByDefault: true,
+      services: [
+        { ...group("Media", 2), collapsed: true },
+        { ...group("Ops", 1), collapsed: false },
+      ],
+    });
+
+    expect(groupProps(wrapper, "collapsed")).toEqual([null, null]);
+  });
+
+  it("leaves a group open when collapsed isn't true or false", () => {
+    const wrapper = mountGroups({
+      collapsedByDefault: "",
+      services: [
+        group("Media", 2),
+        { ...group("Ops", 1), collapsed: "collapsed" },
+        { ...group("Tools", 1), collapsed: "true" },
+      ],
+    });
+
+    expect(groupProps(wrapper, "collapsed")).toEqual([null, null, null]);
+  });
+
+  it("leaves a group open without a name or a card to hide", () => {
+    const wrapper = mountGroups({
+      collapsedByDefault: true,
+      services: [
+        group("", 2),
+        { name: "Media", items: [{ name: "Plex", pinned: true }] },
+        { name: "Ops" },
+      ],
+    });
+
+    expect(groupProps(wrapper, "collapsed")).toEqual([null, null, null]);
+  });
+
+  it("doesn't collapse groups while searching", async () => {
+    const wrapper = mountGroups({
+      services: [{ ...group("Media", 2), collapsed: true }],
+    });
+
+    await wrapper.setProps({ filter: "media" });
+    expect(groupProps(wrapper, "collapsed")).toEqual([null]);
+
+    await wrapper.setProps({ filter: "" });
+    expect(groupProps(wrapper, "collapsed")).toEqual([true]);
+  });
+
+  it.each([
+    [
+      "with a collapsible group",
+      {
+        services: [{ ...group("Media", 2), collapsed: false }, group("Ops", 1)],
+      },
+      true,
+    ],
+    [
+      "through collapsedByDefault",
+      { collapsedByDefault: true, services: [group("Media", 2)] },
+      true,
+    ],
+    [
+      "with packedColumns: auto and a collapsible group",
+      {
+        packedColumns: "auto",
+        services: [{ ...group("Media", 2), collapsed: false }],
+      },
+      true,
+    ],
+    [
+      "but not with packedColumns: auto and no collapsible group",
+      { packedColumns: "auto", services: [group("Media", 2)] },
+      false,
+    ],
+    [
+      "unless it sets packedColumns: false",
+      {
+        packedColumns: false,
+        services: [{ ...group("Media", 2), collapsed: false }],
+      },
+      false,
+    ],
+    [
+      "but not when it sets collapsible: false",
+      {
+        collapsible: false,
+        collapsedByDefault: true,
+        services: [{ ...group("Media", 2), collapsed: true }],
+      },
+      false,
+    ],
+    [
+      "but not when only an unnamed group sets collapsed",
+      { services: [{ ...group("", 2), collapsed: true }] },
+      false,
+    ],
+    [
+      "but not when its group has nothing to hide",
+      {
+        services: [
+          {
+            name: "Media",
+            collapsed: true,
+            items: [{ name: "Plex", pinned: true }],
+          },
+        ],
+      },
+      false,
+    ],
+  ])("packs a page %s", (_, props, packed) => {
+    const wrapper = mountGroups(props);
+
+    expect(wrapper.find(".group-stack").exists()).toBe(packed);
+  });
+
+  it("weighs a collapsed group's pinned cards when packing", () => {
+    const media = group("Media", 4);
+    media.items.slice(0, 3).forEach((item) => (item.pinned = true));
+    const wrapper = mountGroups({
+      columns: "2",
+      services: [
+        { ...media, collapsed: true },
+        { ...group("Ops", 2), collapsed: false },
+        group("Tools", 1),
+      ],
+    });
+
+    expect(stacks(wrapper)).toEqual([["Media"], ["Ops", "Tools"]]);
+  });
+
+  it("packs a group that starts collapsed as its title and pinned cards", () => {
+    const media = group("Media", 4);
+    media.items[0].pinned = true;
+    const wrapper = mountGroups({
+      columns: "2",
+      services: [
+        { ...media, collapsed: true },
+        { ...group("Ops", 3), collapsed: false },
+        group("Tools", 1),
+      ],
+    });
+
+    expect(stacks(wrapper)).toEqual([["Media", "Tools"], ["Ops"]]);
+  });
+});

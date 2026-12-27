@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  cancelFadeOut,
   conceal,
   fade,
+  fadeOut,
   halt,
+  midway,
+  open,
   rearrange,
+  release,
   reveal,
+  shut,
   swap,
 } from "@/utils/motion.js";
 
@@ -60,6 +66,9 @@ describe("motion", () => {
     await conceal(page, 100, "#page", change);
     fade(page);
     reveal(page, 100, "#page");
+    await shut([page]);
+    await open([page]);
+    await midway();
 
     expect(steps).toEqual(["change", "change", "change"]);
   });
@@ -208,6 +217,175 @@ describe("motion", () => {
       { transform: "none" },
     ]);
     expect(glide.options).toMatchObject({ composite: "add" });
+  });
+
+  it("fades out from where it is, holding until it fades back in", async () => {
+    reduceMotion(false);
+    const page = document.getElementById("page");
+
+    await fadeOut(page);
+    fade(page);
+
+    const [out, back] = Element.prototype.animate.mock.results.map(
+      (result) => result.value,
+    );
+    expect(out.keyframes).toEqual([
+      { opacity: expect.anything() },
+      { opacity: 0 },
+    ]);
+    expect(out.options).toMatchObject({ fill: "forwards" });
+    expect(back.keyframes).toEqual([
+      { opacity: 0 },
+      { opacity: 0, offset: 0.4 },
+    ]);
+    expect(steps).toEqual(["animate page", "cancel page", "animate page"]);
+  });
+
+  it("lets go of a fade-out once it's no longer needed", async () => {
+    reduceMotion(false);
+    const page = document.getElementById("page");
+
+    await fadeOut(page);
+    cancelFadeOut(page);
+    cancelFadeOut(page);
+
+    expect(steps).toEqual(["animate page", "cancel page"]);
+  });
+
+  it("fades back in by turning a running fade-out around", () => {
+    reduceMotion(false);
+    const page = document.getElementById("page");
+    const reverse = vi.fn();
+    Element.prototype.animate = vi.fn(() => ({
+      playState: "running",
+      finished: new Promise(() => {}),
+      reverse,
+    }));
+
+    fadeOut(page);
+    fade(page);
+
+    expect(Element.prototype.animate).toHaveBeenCalledOnce();
+    expect(reverse).toHaveBeenCalledOnce();
+  });
+
+  it("settles once every glide on what moved has landed, later ones too", async () => {
+    reduceMotion(false);
+    document.getElementById("page").innerHTML =
+      '<div id="card" class="card-wrapper"></div>';
+    const card = document.getElementById("card");
+    card.getClientRects = () => [{}];
+    card.getBoundingClientRect = () => ({ left: 0, top: 0 });
+    const glide = () => {
+      const animation = {
+        playState: "running",
+        effect: { getKeyframes: () => [{ transform: "none" }] },
+      };
+      animation.finished = new Promise((resolve) => (animation.land = resolve));
+      return animation;
+    };
+    const first = glide();
+    const later = glide();
+    let gliding = [first];
+    card.getAnimations = () => gliding;
+    let settled = false;
+
+    const rearranging = rearrange(() => {}).then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve));
+    gliding = [later];
+    first.land();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(settled).toBe(false);
+
+    gliding = [];
+    later.land();
+    await rearranging;
+    expect(settled).toBe(true);
+  });
+
+  it("settles without waiting on the page's own CSS animations", async () => {
+    reduceMotion(false);
+    document.getElementById("page").innerHTML =
+      '<div id="card" class="card-wrapper"></div>';
+    const card = document.getElementById("card");
+    card.getClientRects = () => [{}];
+    card.getBoundingClientRect = () => ({ left: 0, top: 0 });
+    card.getAnimations = () => [
+      {
+        animationName: "spin",
+        playState: "running",
+        effect: { getKeyframes: () => [{ transform: "none" }] },
+        finished: new Promise(() => {}),
+      },
+    ];
+
+    await rearrange(() => {});
+  });
+
+  it("folds shut from its full height and holds there until let go", async () => {
+    reduceMotion(false);
+    const page = document.getElementById("page");
+    Object.defineProperty(page, "offsetHeight", { value: 85 });
+
+    await shut([page]);
+    const [fold] = Element.prototype.animate.mock.results.map(
+      (result) => result.value,
+    );
+    expect(fold.keyframes).toEqual([
+      { overflow: "hidden", height: "85px" },
+      { overflow: "hidden", height: "0px" },
+    ]);
+    expect(fold.options).toMatchObject({ fill: "forwards" });
+    expect(page.style.overflow).toBe("");
+
+    release([page]);
+    release([page]);
+    expect(steps).toEqual(["animate page", "cancel page"]);
+  });
+
+  it("opens from where a fold left it, to its full height", async () => {
+    reduceMotion(false);
+    const page = document.getElementById("page");
+    Object.defineProperty(page, "offsetHeight", { value: 85 });
+    page.getBoundingClientRect = () => ({ height: 30 });
+
+    await open([page]);
+    shut([page]);
+    await open([page]);
+
+    const [first, fold, back] = Element.prototype.animate.mock.results.map(
+      (result) => result.value,
+    );
+    expect(first.keyframes.map(({ height }) => height)).toEqual([
+      "0px",
+      "85px",
+    ]);
+    expect(first.options).toMatchObject({ fill: "none" });
+    expect(fold.keyframes.map(({ height }) => height)).toEqual(["30px", "0px"]);
+    expect(back.keyframes.map(({ height }) => height)).toEqual([
+      "30px",
+      "85px",
+    ]);
+    expect(steps).toEqual([
+      "animate page",
+      "cancel page",
+      "animate page",
+      "cancel page",
+      "animate page",
+    ]);
+  });
+
+  it("waits half a fold midway", async () => {
+    reduceMotion(false);
+    vi.useFakeTimers();
+    let done = false;
+    midway().then(() => (done = true));
+
+    await vi.advanceTimersByTimeAsync(149);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(done).toBe(true);
+    vi.useRealTimers();
   });
 
   it("glides a card that appears along with its group's title", async () => {

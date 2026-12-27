@@ -567,6 +567,19 @@ describe("groups", () => {
     });
   });
 
+  it("hands collapsible and defaults.collapsed to the grid", async () => {
+    const app = await mountAttached({
+      collapsible: false,
+      defaults: { collapsed: true },
+      services,
+    });
+
+    expect(app.findComponent(ServiceGroups).props()).toMatchObject({
+      collapsible: false,
+      collapsedByDefault: true,
+    });
+  });
+
   it("keeps the groups in their order on another page", async () => {
     const app = await mountAttached(config);
     serve({

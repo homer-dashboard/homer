@@ -59,13 +59,13 @@ describe("packed page", () => {
         ),
       ),
     ).toEqual([
-      "Main",
+      "Default",
       "Packed",
+      "Collapsible",
       "Features",
-      "Minimal",
       "Walkxcode",
+      "Minimal",
       "Public demo",
-      "Homer on GitHub",
     ]);
   });
 

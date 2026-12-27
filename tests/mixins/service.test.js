@@ -17,7 +17,7 @@ const stubFetch = (overrides) =>
     vi.fn(async () => respond(overrides)),
   );
 
-const mountCard = (item, { proxy, config, options } = {}) =>
+const mountCard = (item, { proxy, config, options, provide } = {}) =>
   mount(
     {
       mixins: [service],
@@ -27,7 +27,7 @@ const mountCard = (item, { proxy, config, options } = {}) =>
     },
     {
       props: { item, proxy },
-      global: { provide: { config: () => config } },
+      global: { provide: { config: () => config, ...provide } },
     },
   );
 
@@ -281,5 +281,21 @@ describe("auto update", () => {
     const load = vi.fn();
     mountCard({}, { options: { methods: { fetchData: load } } });
     expect(load).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("reportError", () => {
+  it("tells the group whether the card failed, until it unmounts", async () => {
+    const reportError = vi.fn();
+    const item = { name: "NAS" };
+    const card = mountCard(item, { provide: { reportError } });
+    expect(reportError).toHaveBeenLastCalledWith(item, false);
+
+    card.vm.serverError = true;
+    await flushPromises();
+    expect(reportError).toHaveBeenLastCalledWith(item, true);
+
+    card.unmount();
+    expect(reportError).toHaveBeenLastCalledWith(item, false);
   });
 });

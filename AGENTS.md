@@ -115,12 +115,12 @@ When creating mock data for service components testing:
 - Netlify's pull request previews serve the same demo pages, from a static build (`netlify.toml`)
 - Tests live in `tests/`, at the path of the file they cover (`src/utils/format.js` → `tests/utils/format.test.js`); `tests/setup.js` unmounts mounted components after each test, and `tests/components/services/cards.test.js` loads every card in `dummy-data/demo.yml` on its sample
 - A card for an app gets no tests of its own, as `cards.test.js` and the e2e pages cover it broadly, on its sample. Homer's own general-purpose cards, such as JSON, are more complex and are the exception
-- `tests/e2e/` checks the demo pages in a real browser, one file per page (`demo`, `features`, `minimal`, `packed`, `public`, `walkxcode`) plus `connectivity` and `service-worker`, sharing `helpers.js`; an option added to a demo page gets a check in that page's file
+- `tests/e2e/` checks the demo pages in a real browser, one file per page (`demo`, `collapsible`, `features`, `minimal`, `packed`, `public`, `walkxcode`) plus `connectivity` and `service-worker`, sharing `helpers.js`; an option added to a demo page gets a check in that page's file
 - CI checks every pull request with ESLint (no warnings allowed), `prettier --check .` and `pnpm test`
 - actionlint and zizmor audit the workflows
 - CodeQL scans the code weekly and on every pull request
 - Configuration changes require restart in development mode
 - New service components should follow the Generic component slot pattern
 - Themes use CSS custom properties for dynamic color switching
-- Search, packing and the layout switch hide, move and restyle cards, never rebuild them. Motion goes through `src/utils/motion.js`, which skips every animation under `prefers-reduced-motion`
+- Search, packing, collapsing and the layout switch hide, move and restyle cards, never rebuild them. Motion goes through `src/utils/motion.js`, which skips every animation under `prefers-reduced-motion`
 - The app has no backend dependencies and generates static files only

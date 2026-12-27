@@ -11,10 +11,21 @@ export default {
     config: {
       default: () => ({}),
     },
+    reportError: {
+      default: null,
+    },
   },
   computed: {
     globalConfig() {
       return this.config() || {};
+    },
+  },
+  watch: {
+    serverError: {
+      immediate: true,
+      handler(failed) {
+        this.reportError?.(this.item, failed === true);
+      },
     },
   },
   created: function () {
@@ -37,6 +48,7 @@ export default {
   beforeUnmount() {
     // Clean up auto-update registration
     updateScheduler.unregister(this);
+    this.reportError?.(this.item, false);
   },
   methods: {
     isValueShown(key) {
