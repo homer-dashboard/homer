@@ -27,6 +27,7 @@ Available services are located in `src/components/`:
 - [Gitea / Forgejo](#gitea--forgejo)
 - [Glances](#glances)
 - [Gotify](#gotify)
+- [Grades.com reviews](#gradescom-reviews)
 - [Healthchecks](#healthchecks)
 - [Hyper HDR](#hyper-hdr)
 - [Home Assistant](#home-assistant)
@@ -349,6 +350,25 @@ Displays the number of outstanding messages and system health status.
 - A reverse proxy that adds an `Access-Control-Allow-Origin` header to `/health`, for the health status. Gotify's CORS settings don't apply there.
 
 Without the proxy, a card with an `apikey` still shows the messages, and whether Gotify answers.
+
+## Grades.com reviews
+
+Displays a business's average star rating and review count from [Grades.com](https://www.grades.com) (Google, Facebook and the other review sites the business tracks), with a badge for the reviews that need a reply. Read-only.
+
+```yaml
+- name: "Customer reviews"
+  type: "GradesReviews"
+  logo: "assets/tools/sample.png"
+  url: https://my.grades.com # Optional: card link
+  endpoint: https://grades-proxy.mydomain.tld/api # Your proxy to https://app.grades.com/api (see below)
+  businessId: "<---insert-business-uuid-here--->"
+  apikey: "<---insert-api-key-here--->" # Optional: leave out when the proxy adds the Authorization header
+  hide: [] # Optional: badges to hide: "needsReply", "serverError".
+```
+
+**API Key**: A secret key (`gk_live_...`) with the `reviews:read` scope, created in the Grades.com dashboard under **Reviews MCP** (<https://my.grades.com/connect>). `GET https://app.grades.com/api/v1/companies` with that key lists the business uuids it can reach.
+
+**CORS and the key**: The Grades.com API doesn't send CORS headers, so the card needs a reverse proxy on Homer's side that forwards `endpoint` to `https://app.grades.com/api` and adds `Access-Control-Allow-Origin`. Let the proxy add `Authorization: Bearer <key>` too and leave `apikey` out: a key in `config.yml` is readable by anyone who can open Homer.
 
 ## Healthchecks
 

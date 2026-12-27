@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "uuid": "924b265a-d5eb-4c8a-a88b-753a5aaba92a",
+      "site_name": "Google",
+      "rating": 5,
+      "text": "The whole team made my cleaning painless.",
+      "author": "Jane D.",
+      "published_at": "2026-12-26T15:04:05Z",
+      "needs_reply": true,
+      "kind": "customer"
+    }
+  ],
+  "meta": { "limit": 1, "total": 7, "has_more": true, "next_cursor": "eyJpZCI6MTI0fQ" }
+}
