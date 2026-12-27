@@ -1,0 +1,14 @@
+{
+  "data": {
+    "id": 1,
+    "service": "ookla",
+    "ping": 12.9873,
+    "download": 5306529,
+    "upload": 4299350,
+    "status": "completed",
+    "scheduled": true,
+    "created_at": "2026-12-27 12:00:00",
+    "updated_at": "2026-12-27 12:01:00"
+  },
+  "message": "ok"
+}

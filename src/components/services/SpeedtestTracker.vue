@@ -35,11 +35,33 @@ export default {
   },
   methods: {
     fetchData: function () {
+      if (!this.item.apikey) {
+        return this.load(
+          this.fetch("/api/speedtest/latest").then((response) => {
+            this.speedtest = response.data;
+          }),
+        );
+      }
+
+      const headers = {
+        Authorization: `Bearer ${this.item.apikey}`,
+        Accept: "application/json",
+      };
+
       return this.load(
-        this.fetch("/api/speedtest/latest").then((response) => {
-          this.speedtest = response.data;
+        this.fetch("/api/v1/results/latest?filter[status]=completed", {
+          headers,
+        }).then(({ data }) => {
+          this.speedtest = {
+            download: this.bytesToMbits(data.download),
+            upload: this.bytesToMbits(data.upload),
+            ping: data.ping,
+          };
         }),
       );
+    },
+    bytesToMbits: function (bytesPerSecond) {
+      return bytesPerSecond == null ? null : (bytesPerSecond * 8) / 1000000;
     },
     format: function (value) {
       const number = parseFloat(value);
