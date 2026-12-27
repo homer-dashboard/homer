@@ -609,7 +609,20 @@ Displays the status of a Minecraft server, with its player count, software, vers
   useServerIcon: true # Optional: set to false to keep `logo` instead of the server's own icon.
 ```
 
-The card sends the server address to mcsrvstat.us, a third-party service that caches each result for 5 minutes. It ignores `proxy`, `headers` and `useCredentials`, which a public API rejects. For a Bedrock server, set `endpoint: https://api.mcsrvstat.us/bedrock/3`; any other API that answers in the same format works too. Player counts are the ones the server reports, so some large networks show unusual numbers.
+The card sends the server address to mcsrvstat.us, a third-party service that caches each result for 5 minutes. It ignores `proxy`, `headers` and `useCredentials`, which a public API rejects. For a Bedrock server, set `endpoint: https://api.mcsrvstat.us/bedrock/3`. Player counts are the ones the server reports, so some large networks show unusual numbers.
+
+Another status API works with `endpoint`, and with `mapping` where its fields differ from mcsrvstat.us. Each key is a field the card reads (`online`, `icon`, `players.online`, `players.max`, `software` and `version`), and its value is where that API keeps it. For example, [MCAPI.TR](https://mcapi.tr) caches each result for 1 minute and answers an offline server with a 404, which `successCodes` accepts.
+
+```yaml
+- name: "Minecraft"
+  type: "Minecraft"
+  host: "mc.example.com" # Add the port for a Bedrock server, such as "mc.example.com:19132".
+  endpoint: "https://mcapi.tr/api/v1/status"
+  successCodes: [200, 404]
+  mapping:
+    icon: "favicon"
+    version: "version.name"
+```
 
 ## Mylar
 
