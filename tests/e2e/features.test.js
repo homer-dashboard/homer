@@ -249,10 +249,10 @@ describe("features page", () => {
 
     expect(await looks()).toEqual(DARK);
     await toggle();
-    expect(await looks()).toEqual(LIGHT);
+    await expect.poll(looks).toEqual(LIGHT);
     await toggle();
     await toggle();
-    expect(await looks()).toEqual(DARK);
+    await expect.poll(looks).toEqual(DARK);
     await page.waitForFunction(() => document.getAnimations().length === 0);
   });
 
@@ -370,9 +370,9 @@ describe("features page", () => {
     await page.waitForFunction(() => document.activeElement?.id === "search");
     await page.keyboard.type("reddit");
     const found = await page.waitForFunction(() => {
-      const shown = [
-        ...document.querySelectorAll(".group-title, .card .title"),
-      ].map((title) => title.textContent.trim());
+      const shown = [...document.querySelectorAll(".group-title, .card .title")]
+        .filter((title) => title.checkVisibility())
+        .map((title) => title.textContent.trim());
       return !shown.includes("Styled card") && shown;
     });
 

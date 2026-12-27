@@ -4,7 +4,7 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import errorComponent from "./services/_error.vue";
 const defaultService = "Generic";
 const services = import.meta.glob([
@@ -15,9 +15,18 @@ const services = import.meta.glob([
 
 export default {
   name: "Service",
+  provide() {
+    return {
+      cardShown: computed(() => this.shown),
+    };
+  },
   props: {
     item: Object,
     proxy: Object,
+    shown: {
+      type: Boolean,
+      default: true,
+    },
   },
   computed: {
     isGeneric() {

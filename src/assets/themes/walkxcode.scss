@@ -68,12 +68,16 @@
       border-radius: 0;
     }
 
-    .column > div:first-of-type .card {
+    .column
+      > div:is(:first-of-type, :nth-child(1 of div:not(.is-hidden)))
+      .card {
       border-top-left-radius: var(--border-radius);
       border-top-right-radius: var(--border-radius);
     }
 
-    .column > div:last-child .card {
+    .column
+      > div:is(:last-child, :nth-last-child(1 of div:not(.is-hidden)))
+      .card {
       border-bottom-left-radius: var(--border-radius);
       border-bottom-right-radius: var(--border-radius);
     }

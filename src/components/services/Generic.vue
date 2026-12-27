@@ -1,6 +1,6 @@
 <template>
   <!-- Takes the `item.class` fallthrough, which themes match as an ancestor. -->
-  <div>
+  <div ref="root" :class="{ 'is-hidden': !cardShown }">
     <div class="card-wrapper">
       <div class="card" :style="cardStyle">
         <div
@@ -104,6 +104,7 @@
 
 <script>
 import { capCount } from "@/utils/format.js";
+import { fade } from "@/utils/motion.js";
 import Logo from "@/components/Logo.vue";
 import Icon from "@/components/Icon.vue";
 import theme from "@/mixins/theme.js";
@@ -124,6 +125,9 @@ export default {
     Icon,
   },
   mixins: [theme],
+  inject: {
+    cardShown: { default: true },
+  },
   props: {
     item: Object,
     subtitle: String,
@@ -143,6 +147,16 @@ export default {
       return (this.badges ?? [])
         .filter((badge) => !hidden.includes(badge.key) && !isEmpty(badge))
         .map((badge) => ({ ...badge, text: badgeText(badge) }));
+    },
+  },
+  watch: {
+    cardShown: {
+      handler(value) {
+        if (value) {
+          fade(this.$refs.root);
+        }
+      },
+      flush: "post",
     },
   },
   methods: {

@@ -122,4 +122,5 @@ When creating mock data for service components testing:
 - Configuration changes require restart in development mode
 - New service components should follow the Generic component slot pattern
 - Themes use CSS custom properties for dynamic color switching
+- Search and the layout switch hide and restyle cards, never rebuild them. Motion goes through `src/utils/motion.js`, which skips every animation under `prefers-reduced-motion`
 - The app has no backend dependencies and generates static files only

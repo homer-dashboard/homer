@@ -29,13 +29,14 @@
 
       <Navbar
         v-show="showNavbar"
+        ref="navbar"
         :open="showMenu"
         :links="config.links"
-        @navbar-toggle="showMenu = !showMenu"
+        @navbar-toggle="toggleMenu"
       >
         <DarkMode
           :default-value="config.defaults.colorTheme"
-          @updated="isDark = $event"
+          @updated="switchTheme"
         />
 
         <SettingToggle
@@ -43,16 +44,16 @@
           icon="fa-list"
           icon-alt="fa-columns"
           :default-value="config.defaults.layout == 'columns'"
-          @updated="vlayout = $event"
+          @updated="switchLayout"
         />
 
         <SearchInput
           v-if="showNavbar"
           class="navbar-item"
           :hotkey="searchHotkey()"
-          @input="filterServices($event)"
+          @input="filter = $event"
           @search-open="navigateToFirstService"
-          @search-cancel="filterServices()"
+          @search-cancel="filter = ''"
         />
       </Navbar>
     </div>
@@ -73,21 +74,24 @@
 
           <!-- Unified layout -->
           <div
+            ref="groups"
             :class="['columns', 'is-multiline', { 'layout-vertical': vlayout }]"
           >
             <GroupHeader
-              v-if="filter"
-              :group="{ name: filter, icon: 'fas fa-search' }"
+              v-if="shownFilter"
+              ref="searchTitle"
+              :group="{ name: shownFilter, icon: 'fas fa-search' }"
               class="column is-full group-title"
             />
             <ServiceGroup
-              v-for="(group, groupIndex) in services"
+              v-for="(group, groupIndex) in config.services"
               :key="`${currentPage}-${groupIndex}`"
               :group="group"
               :is-vertical="vlayout"
               :proxy="config.proxy"
               :columns="config.columns"
               :group-index="groupIndex"
+              :filter="shownFilter"
             />
           </div>
         </div>
@@ -110,6 +114,15 @@
 import { parse } from "yaml";
 import merge from "lodash.merge";
 import fetchOptions from "@/utils/fetchOptions.js";
+import {
+  conceal,
+  fade,
+  halt,
+  rearrange,
+  reveal,
+  swap,
+} from "@/utils/motion.js";
+import { firstMatch } from "@/utils/search.js";
 
 import Navbar from "./components/Navbar.vue";
 import GetStarted from "./components/GetStarted.vue";
@@ -153,21 +166,26 @@ export default {
       loaded: false,
       currentPage: null,
       builds: 0,
+      building: false,
       failed: false,
       dashboardKey: 0,
       configNotFound: false,
       config: null,
-      services: null,
       offline: false,
       filter: "",
+      shownFilter: "",
+      settling: null,
       vlayout: true,
       isDark: null,
+      requestedDark: null,
+      requestedLayout: null,
       showMenu: false,
+      closingMenu: false,
     };
   },
   computed: {
     configurationNeeded: function () {
-      return (this.loaded && !this.services) || this.configNotFound;
+      return (this.loaded && !this.config.services) || this.configNotFound;
     },
     showNavbar: function () {
       return this.config.navbar ?? Boolean(this.config.links);
@@ -177,6 +195,18 @@ export default {
         this.config.connectivityCheck?.enabled ??
         Boolean(this.config.connectivityCheck)
       );
+    },
+  },
+  watch: {
+    filter: function (value) {
+      clearTimeout(this.settling);
+      if (this.building) {
+        this.shownFilter = value;
+      } else if (value) {
+        this.settling = setTimeout(() => this.showResults(value), 200);
+      } else {
+        this.showResults(value);
+      }
     },
   },
   created: async function () {
@@ -204,7 +234,10 @@ export default {
       }
     },
     buildDashboard: async function () {
-      this.showMenu = false;
+      if (this.showMenu && !this.closingMenu) {
+        this.showMenu = false;
+        halt(this.$refs.navbar.$el, "#main-section");
+      }
       const build = ++this.builds;
       const page = window.location.hash.substring(1) || "default";
       const defaults = parse(defaultConfig);
@@ -234,8 +267,9 @@ export default {
         this.$refs.checker?.checkOffline();
       }
       this.currentPage = page;
+      this.building = true;
       this.config = merge(defaults, config);
-      this.filterServices(this.filter);
+      this.$nextTick(() => (this.building = false));
 
       document.title =
         this.config.documentTitle ||
@@ -301,36 +335,63 @@ export default {
           });
       });
     },
-    matchesFilter: function (entry) {
-      const needle = this.filter.toLowerCase();
-      return ["name", "subtitle", "tag", "keywords"].some((key) =>
-        `${entry[key] ?? ""}`.toLowerCase().includes(needle),
-      );
-    },
     navigateToFirstService: function (target) {
       try {
-        const service = this.services[0].items[0];
+        const service = firstMatch(this.config.services, this.filter);
         window.open(service.url, target || service.target || "_self");
       } catch {
         console.warn("fail to open service");
       }
     },
-    filterServices: function (filter) {
-      this.filter = filter;
-
-      if (!filter) {
-        this.services = this.config.services;
-        return;
+    toggleMenu: async function () {
+      const navbar = this.$refs.navbar.$el;
+      const drawer = () => navbar.querySelector(".navbar-start").offsetHeight;
+      if (!this.showMenu) {
+        this.showMenu = true;
+        await this.$nextTick();
+        reveal(navbar, drawer(), "#main-section");
+      } else if (!this.closingMenu) {
+        this.closingMenu = true;
+        conceal(navbar, drawer(), "#main-section", async () => {
+          this.showMenu = false;
+          this.closingMenu = false;
+          await this.$nextTick();
+        });
       }
-
-      this.services = (this.config.services ?? [])
-        .map((group) => ({
-          ...group,
-          items: (group.items ?? []).filter(
-            (item) => this.matchesFilter(group) || this.matchesFilter(item),
-          ),
-        }))
-        .filter((group) => group.items.length);
+    },
+    switchLayout: function (vertical) {
+      const groups = this.$refs.groups;
+      this.requestedLayout = vertical;
+      this.restyle(groups ? [groups] : [], () => {
+        this.vlayout = this.requestedLayout;
+      });
+    },
+    switchTheme: function (dark) {
+      if (dark !== this.requestedDark) {
+        this.requestedDark = dark;
+        this.restyle([...(this.$el.children ?? [])], () => {
+          this.isDark = this.requestedDark;
+        });
+      }
+    },
+    restyle: function (targets, change) {
+      if (this.building || !targets.length) {
+        return change();
+      }
+      swap(targets, async () => {
+        change();
+        await this.$nextTick();
+      });
+    },
+    showResults: function (value) {
+      rearrange(async () => {
+        const appearing = Boolean(value) && !this.shownFilter;
+        this.shownFilter = value;
+        await this.$nextTick();
+        if (appearing) {
+          fade(this.$refs.searchTitle.$el);
+        }
+      });
     },
     handleErrors: function (title, content) {
       return {

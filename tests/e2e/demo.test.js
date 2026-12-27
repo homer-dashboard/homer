@@ -7,6 +7,9 @@ import { PHONE, base, headerValues, open, serve } from "./helpers.js";
 const items = parse(demo).services.flatMap((group) => group.items);
 const cardCount = items.length - 1 + JSON.parse(bookmarks).results.length;
 
+const allCards = () => [...document.querySelectorAll(".card")];
+const replaced = (cards) => cards.filter((card) => !card.isConnected).length;
+
 const SANITIZED =
   "XSS protection removed potentially unsafe HTML from the message at /dummy-data/message/motd";
 
@@ -90,12 +93,13 @@ describe("demo page", () => {
     ).toEqual(["message"]);
   });
 
-  it("keeps the columns layout and the groups while searching", async () => {
+  it("keeps the columns layout, the groups and the cards while searching", async () => {
+    const cards = await page.evaluateHandle(allCards);
     await page.fill("#search", "home");
     const found = await page.waitForFunction(() => {
-      const groups = [...document.querySelectorAll(".group-title")].map(
-        (title) => title.textContent.trim(),
-      );
+      const groups = [...document.querySelectorAll(".group-title")]
+        .filter((title) => title.checkVisibility())
+        .map((title) => title.textContent.trim());
       return (
         groups.length < 4 && {
           groups,
@@ -104,11 +108,31 @@ describe("demo page", () => {
       );
     });
     await page.fill("#search", "");
+    await page.waitForFunction(
+      () => !document.querySelector(".columns .is-hidden"),
+    );
 
     expect(await found.jsonValue()).toEqual({
       groups: ["home", "Network & security", "Home"],
       columns: true,
     });
+    expect(await cards.evaluate(replaced)).toBe(0);
+  });
+
+  it("switches the layout and back without reloading the cards", async () => {
+    const cards = await page.evaluateHandle(allCards);
+    await page.click(".navbar-item:has(.fa-list)");
+    await page.waitForFunction(
+      () => !document.querySelector(".layout-vertical"),
+    );
+    const list = await cards.evaluate(replaced);
+    await page.click(".navbar-item:has(.fa-columns)");
+    await page.waitForFunction(() =>
+      document.querySelector(".layout-vertical"),
+    );
+
+    expect(list).toBe(0);
+    expect(await cards.evaluate(replaced)).toBe(0);
   });
 
   it("logs nothing but the sanitizer warning", () => {
@@ -169,7 +193,7 @@ describe("demo page on a phone", () => {
     ).toEqual([]);
   });
 
-  it("opens the navbar links from the menu button", async () => {
+  it("opens and closes the navbar links from the menu button", async () => {
     const links = () =>
       page.$$eval(".navbar-start a", (elements) =>
         elements
@@ -188,6 +212,16 @@ describe("demo page on a phone", () => {
         "Public demo",
         "Homer on GitHub",
       ]);
+    await page.tap(".navbar-brand a");
+    await expect.poll(links).toEqual([]);
+    expect(
+      await page.evaluate(() => ({
+        navbar: getComputedStyle(document.querySelector(".container-fluid"))
+          .clipPath,
+        main: getComputedStyle(document.querySelector("#main-section"))
+          .transform,
+      })),
+    ).toEqual({ navbar: "none", main: "none" });
   });
 
   it("keeps the last card clear of the footer", async () => {
