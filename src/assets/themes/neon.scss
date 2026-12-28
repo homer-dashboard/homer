@@ -90,7 +90,7 @@
     }
   }
 
-  .tag {
+  .tag:not([class*="is-"]) {
     color: var(--highlight-variant-inverted);
   }
 
