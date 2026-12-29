@@ -122,7 +122,7 @@
 
 <script>
 import { capCount } from "@/utils/format.js";
-import { cancelFadeOut, fade, fadeOut } from "@/utils/motion.js";
+import { cancelFadeOut, fade, fadeOut, joined } from "@/utils/motion.js";
 import Logo from "@/components/Logo.vue";
 import Icon from "@/components/Icon.vue";
 import PromptDialog from "@/components/PromptDialog.vue";
@@ -215,10 +215,7 @@ export default {
   },
   methods: {
     foldTarget() {
-      const strip =
-        this.$refs.root.closest(".layout-vertical") &&
-        !parseFloat(getComputedStyle(this.$refs.card).marginBottom);
-      return strip ? this.$refs.content : this.$refs.root;
+      return joined(this.$refs.card) ? this.$refs.content : this.$refs.root;
     },
     fadeAway() {
       this.faded = this.foldTarget();

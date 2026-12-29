@@ -7,6 +7,10 @@ const PAGE = "#app > *";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+export const joined = (card) =>
+  Boolean(card?.closest(".layout-vertical")) &&
+  !parseFloat(getComputedStyle(card).marginBottom);
+
 const fadingOut = new WeakMap();
 
 const scrolling = () =>

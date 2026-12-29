@@ -31,10 +31,11 @@ vi.mock("@/components/services/Linkding.vue", async () => {
   };
 });
 
-vi.mock("@/utils/motion.js", () => ({
+vi.mock("@/utils/motion.js", async (importOriginal) => ({
   cancelFadeOut: vi.fn(),
   fade: vi.fn(),
   fadeOut: vi.fn(() => Promise.resolve()),
+  joined: (await importOriginal()).joined,
   midway: vi.fn(() => Promise.resolve()),
   open: vi.fn(() => Promise.resolve()),
   rearrange: vi.fn((change) => change()),
@@ -168,6 +169,11 @@ describe("ServiceGroup collapsing", () => {
 
   const ending = (wrapper) =>
     roots(wrapper).map((root) => root.classList.contains("is-ending"));
+
+  const drawApart = (wrapper) =>
+    wrapper
+      .findAll(".card")
+      .forEach(({ element }) => (element.style.marginBottom = "12px"));
 
   const later = () => {
     let resolve;
@@ -389,6 +395,42 @@ describe("ServiceGroup collapsing", () => {
 
   it("moves the others, then fades its cards in, in the list layout", async () => {
     const wrapper = mountWithCards({ collapsed: true, isVertical: false });
+    const [, ...hidden] = roots(wrapper);
+
+    await wrapper.get(".group-toggle").trigger("click");
+    await flushPromises();
+    expect(shown(wrapper)).toEqual([true, true, true]);
+    expect(rearrange).toHaveBeenCalledOnce();
+    expect(fade.mock.calls).toEqual(hidden.map((card) => [card]));
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("fades its cards out, then moves the others, when the theme draws the columns' cards apart", async () => {
+    const fading = [];
+    fadeOut.mockImplementation(
+      () => new Promise((resolve) => fading.push(resolve)),
+    );
+    const wrapper = mountWithCards({ collapsed: false });
+    drawApart(wrapper);
+    const [, ...hiding] = roots(wrapper);
+
+    await wrapper.get(".group-toggle").trigger("click");
+    await flushPromises();
+    expect(fadeOut.mock.calls).toEqual(hiding.map((card) => [card]));
+    expect(rearrange).not.toHaveBeenCalled();
+
+    fading.forEach((resolve) => resolve());
+    await flushPromises();
+    expect(rearrange).toHaveBeenCalledOnce();
+    expect(shown(wrapper)).toEqual([true, false, false]);
+    expect(ending(wrapper)).toEqual([false, false, false]);
+    expect(shut).not.toHaveBeenCalled();
+    expect(midway).not.toHaveBeenCalled();
+  });
+
+  it("moves the others, then fades its cards in, when the theme draws the columns' cards apart", async () => {
+    const wrapper = mountWithCards({ collapsed: true });
+    drawApart(wrapper);
     const [, ...hidden] = roots(wrapper);
 
     await wrapper.get(".group-toggle").trigger("click");

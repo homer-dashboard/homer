@@ -37,6 +37,7 @@
 <script>
 import {
   fade,
+  joined,
   midway,
   open,
   rearrange,
@@ -210,7 +211,7 @@ export default {
         });
     },
     async fold(value, turn) {
-      const vertical = this.isVertical;
+      const strip = joined(this.$el.querySelector(".card"));
       this.motion = value ? "hiding" : "showing";
       const cards = this.unpinnedCards();
       const change = async (hidden) => {
@@ -220,7 +221,7 @@ export default {
       if (value) {
         await this.$nextTick();
         const fades = this.fades.splice(0);
-        if (vertical) {
+        if (strip) {
           const shutting = shut(cards);
           await midway();
           if (turn === this.turn) {
@@ -233,13 +234,13 @@ export default {
         if (turn !== this.turn) {
           return;
         }
-        if (vertical) {
+        if (strip) {
           await change(true);
           release(cards);
         } else {
           await rearrange(() => change(true));
         }
-      } else if (vertical) {
+      } else if (strip) {
         await change(false);
         await open(cards);
       } else {

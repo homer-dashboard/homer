@@ -4,10 +4,11 @@ import { mount } from "@vue/test-utils";
 import Generic from "@/components/services/Generic.vue";
 import { cancelFadeOut, fade, fadeOut } from "@/utils/motion.js";
 
-vi.mock("@/utils/motion.js", () => ({
+vi.mock("@/utils/motion.js", async (importOriginal) => ({
   cancelFadeOut: vi.fn(),
   fade: vi.fn(),
   fadeOut: vi.fn(() => Promise.resolve()),
+  joined: (await importOriginal()).joined,
 }));
 
 const cardShown = ref(true);

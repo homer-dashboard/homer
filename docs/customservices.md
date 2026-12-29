@@ -760,7 +760,7 @@ The following configuration is available for the OpenWeatherMap service:
   locationId: "2759794" # Optional: Specify OpenWeatherMap city ID for better accuracy
   units: "metric" # units to display temperature. Can be one of: metric, imperial, kelvin. Defaults to kelvin.
   background: "square" # choose which type of background you want behind the image. Can be one of: square, circle, none. Defaults to none.
-
+  hide: [] # Optional: badges to hide: "serverError".
 ```
 
 **Remarks:**
@@ -1015,7 +1015,7 @@ Displays the download and upload speeds in Mbit/s (Gbit/s on faster lines) and t
   hide: [] # Optional: badges to hide: "serverError".
 ```
 
-**API token**: With an `apikey`, the card reads the latest completed result from the Speedtest Tracker v1 API. Create a token with the **Read Results** ability on `/admin/api-tokens`. The token is sent from the browser, so anyone who can open Homer can read it: give it no other ability.
+**API Token**: With an `apikey`, the card reads the latest completed result from the Speedtest Tracker v1 API. Create a token with the **Read Results** ability on `/admin/api-tokens`. The token is sent from the browser, so anyone who can open Homer can read it: give it no other ability.
 
 Without an `apikey`, the card uses the legacy `/api/speedtest/latest` endpoint, which also works with [henrywhitaker3/Speedtest-Tracker](https://github.com/henrywhitaker3/Speedtest-Tracker). [alexjustesen/speedtest-tracker](https://github.com/alexjustesen/speedtest-tracker) has deprecated that endpoint and will remove it. It already fails for the first 15 minutes of every hour, see [Deprecations](https://docs.speedtest-tracker.dev/api/deprecations).
 

@@ -48,6 +48,7 @@
       background-image: var(--background-image);
       background-size: cover;
       background-position: center;
+      background-attachment: fixed;
       color: var(--text);
       transition: background-color cubic-bezier(0.165, 0.84, 0.44, 1) 300ms;
 
@@ -696,21 +697,17 @@
           border-radius: 0;
         }
 
+        .column > div:first-of-type .card,
         .column
-          > div:is(
-            :first-of-type,
-            :nth-child(1 of div:not(.is-hidden):not(.is-ending))
-          )
+          > div:nth-child(1 of div:not(.is-hidden):not(.is-ending))
           .card {
           border-top-left-radius: var(--card-radius);
           border-top-right-radius: var(--card-radius);
         }
 
+        .column > div:last-child .card,
         .column
-          > div:is(
-            :last-child,
-            :nth-last-child(1 of div:not(.is-hidden):not(.is-ending))
-          )
+          > div:nth-last-child(1 of div:not(.is-hidden):not(.is-ending))
           .card {
           border-bottom-left-radius: var(--card-radius);
           border-bottom-right-radius: var(--card-radius);
