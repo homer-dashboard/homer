@@ -1,0 +1,24 @@
+[
+  {
+    "id": 3,
+    "serverId": 0,
+    "ping": -1,
+    "download": -1,
+    "upload": -1,
+    "error": "Network unreachable",
+    "type": "auto",
+    "time": null,
+    "created": "2026-12-29T12:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "serverId": 1234,
+    "ping": 13,
+    "download": 942.45,
+    "upload": 114.39,
+    "type": "auto",
+    "resultId": "00000000-0000-0000-0000-000000000000",
+    "time": 21,
+    "created": "2026-12-29T11:00:00.000Z"
+  }
+]

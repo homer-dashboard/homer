@@ -43,6 +43,7 @@ Available services are located in `src/components/`:
 - [Minecraft](#minecraft)
 - [Miniflux](#miniflux)
 - [Mylar](#mylar)
+- [MySpeed](#myspeed)
 - [Navidrome](#navidrome)
 - [NetAlertx](#netalertx)
 - [Nextcloud](#nextcloud)
@@ -654,6 +655,21 @@ Displays the number of unread articles from your Miniflux RSS reader.
 ```
 
 **API Key**: Generate an API key in Miniflux web interface under **Settings > API Keys > Create a new API key**
+
+## MySpeed
+
+Displays the download and upload speeds in Mbit/s (Gbit/s on faster lines) and the ping in ms, from the latest successful [MySpeed](https://github.com/gnmyt/myspeed) test.
+
+```yaml
+- name: "MySpeed"
+  type: "MySpeed"
+  logo: "assets/tools/sample.png"
+  url: https://my-service.url
+  password: "<---your-password--->" # Optional, see below
+  hide: [] # Optional: badges to hide: "serverError".
+```
+
+**Password**: only needed when MySpeed has a password and its visitors have **No Access**.
 
 ## Navidrome
 
