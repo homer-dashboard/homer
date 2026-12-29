@@ -5,10 +5,13 @@
         <div v-if="hasLinks" class="navbar-brand is-hidden-desktop">
           <a
             role="button"
+            tabindex="0"
             aria-label="menu"
             :aria-expanded="showMenu"
             class="navbar-item"
-            @click="$emit('navbar-toggle')"
+            @mousedown.prevent
+            @click="toggleMenu"
+            @keydown.enter.space.prevent="toggleMenu"
           >
             <i
               :class="[
@@ -69,6 +72,12 @@ export default {
   methods: {
     isSmallScreen: function () {
       return window.matchMedia("screen and (max-width: 1023px)").matches;
+    },
+    toggleMenu: function (event) {
+      if (document.activeElement !== event.currentTarget) {
+        document.activeElement?.blur();
+      }
+      this.$emit("navbar-toggle");
     },
   },
 };

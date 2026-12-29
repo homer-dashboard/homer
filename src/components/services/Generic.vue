@@ -1,9 +1,13 @@
 <template>
   <!-- Takes the `item.class` fallthrough, which themes match as an ancestor. -->
-  <div>
+  <div
+    ref="root"
+    :class="{ 'is-hidden': !cardShown, 'is-ending': cardFold === 'ending' }"
+  >
     <div class="card-wrapper">
-      <div class="card" :style="cardStyle">
+      <div ref="card" class="card" :style="cardStyle">
         <div
+          ref="content"
           class="card-content"
           :class="{
             'has-icon': $slots.icon || item.logo || item.icon,
@@ -17,6 +21,13 @@
             :aria-label="item.url ? item.name : null"
             rel="noreferrer"
           ></a>
+          <Transition name="fade">
+            <i
+              v-if="cardFold === 'pinned'"
+              class="fa-solid fa-thumbtack card-pin"
+              aria-hidden="true"
+            ></i>
+          </Transition>
           <slot name="icon">
             <div v-if="item.icon" class="card-icon">
               <figure class="image">
@@ -111,6 +122,7 @@
 
 <script>
 import { capCount } from "@/utils/format.js";
+import { cancelFadeOut, fade, fadeOut } from "@/utils/motion.js";
 import Logo from "@/components/Logo.vue";
 import Icon from "@/components/Icon.vue";
 import PromptDialog from "@/components/PromptDialog.vue";
@@ -133,6 +145,11 @@ export default {
     PromptDialog,
   },
   mixins: [theme],
+  inject: {
+    cardShown: { default: true },
+    cardFold: { default: null },
+    reportFade: { default: null },
+  },
   props: {
     item: Object,
     subtitle: String,
@@ -161,7 +178,52 @@ export default {
       return typeof prompt === "string" ? { label: prompt } : prompt;
     },
   },
+  watch: {
+    cardShown: {
+      handler(value) {
+        if (value && this.cardFold !== "showing") {
+          fade(this.$refs.root);
+        }
+      },
+      flush: "post",
+    },
+    cardFold: {
+      handler(fold, was) {
+        if (fold === "ending") {
+          return;
+        }
+        const hiding = was === "hiding" || was === "ending";
+        const target = (hiding && this.faded) || this.foldTarget();
+        this.faded = null;
+        if (fold === "hiding") {
+          this.fadeAway();
+        } else if (fold === "showing" || (hiding && this.cardShown)) {
+          fade(target);
+        } else if (hiding) {
+          cancelFadeOut(target);
+        }
+      },
+      flush: "post",
+    },
+  },
+  mounted() {
+    if (this.cardFold === "hiding") {
+      this.fadeAway();
+    } else if (this.cardFold === "showing") {
+      fade(this.foldTarget());
+    }
+  },
   methods: {
+    foldTarget() {
+      const strip =
+        this.$refs.root.closest(".layout-vertical") &&
+        !parseFloat(getComputedStyle(this.$refs.card).marginBottom);
+      return strip ? this.$refs.content : this.$refs.root;
+    },
+    fadeAway() {
+      this.faded = this.foldTarget();
+      this.reportFade?.(fadeOut(this.faded));
+    },
     quickLinkStyle(link) {
       const color = this.themeVariant(link.color, `${link.name} color`);
       return color ? `background-color:${color};` : null;

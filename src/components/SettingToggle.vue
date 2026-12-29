@@ -1,5 +1,12 @@
 <template>
-  <a class="navbar-item" @mousedown.prevent @click.prevent="toggleSetting()">
+  <a
+    role="button"
+    tabindex="0"
+    class="navbar-item"
+    @mousedown.prevent
+    @click.prevent="toggleSetting()"
+    @keydown.enter.space.prevent="toggleSetting()"
+  >
     <span><i :class="['fas', 'fa-fw', value ? icon : secondaryIcon]"></i></span>
     <slot></slot>
   </a>
@@ -49,7 +56,9 @@ export default {
         localStorage[this.name] = this.value;
       }
       this.$emit("updated", this.value);
-      document.activeElement?.blur();
+      if (document.activeElement !== this.$el) {
+        document.activeElement?.blur();
+      }
     },
   },
 };

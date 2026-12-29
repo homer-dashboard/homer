@@ -90,7 +90,7 @@
     }
   }
 
-  .tag {
+  .tag:not([class*="is-"]) {
     color: var(--highlight-variant-inverted);
   }
 
@@ -108,6 +108,13 @@
 
   .layout-vertical .card {
     margin-bottom: 0.75em;
+  }
+
+  .layout-vertical
+    .group-stack
+    > .column
+    + .column:is(.has-title-space, :has(> .group-title)) {
+    padding-top: calc(0.75rem + 2px + 0.75em);
   }
 
   .message-body {

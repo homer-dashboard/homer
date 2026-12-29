@@ -18,5 +18,8 @@ export default {
   props: {
     error: Object,
   },
+  data: () => ({
+    serverError: true,
+  }),
 };
 </script>

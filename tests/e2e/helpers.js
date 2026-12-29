@@ -75,3 +75,57 @@ export const headerValues = (requests, path, name) => [
       .map((request) => request.headers()[name] ?? "(none)"),
   ),
 ];
+
+export const toggleGroup = (page, group) =>
+  page.evaluate(async (group) => {
+    const button = document.querySelector(
+      `.group-toggle[aria-label="${group}"]`,
+    );
+    const column = button.closest(".column");
+    const radius = (card, corner) =>
+      parseFloat(
+        getComputedStyle(card.querySelector(".card"))[`border${corner}Radius`],
+      );
+    const frames = [];
+    button.click();
+    const start = performance.now();
+    do {
+      await new Promise(requestAnimationFrame);
+      const cards = [...column.children].filter(
+        (element) =>
+          element.matches("div:not(.is-hidden)") &&
+          getComputedStyle(element).opacity === "1",
+      );
+      const boxes = cards.map((card) => card.getBoundingClientRect());
+      const staying = cards.filter((card) => !card.matches(".is-ending"));
+      frames.push({
+        ends:
+          staying.length && staying.length < cards.length
+            ? radius(staying[0], "TopLeft") > 0 &&
+              radius(staying.at(-1), "BottomLeft") > 0
+            : null,
+        gaps: boxes
+          .slice(1)
+          .map((box, index) => Math.round(box.top - boxes[index].bottom)),
+        middle: cards
+          .slice(
+            cards.findIndex((card) => !card.matches(".is-ending")) + 1,
+            cards.findLastIndex((card) => !card.matches(".is-ending")),
+          )
+          .map((card) => radius(card, "TopLeft") + radius(card, "BottomLeft")),
+      });
+    } while (
+      column
+        .getAnimations({ subtree: true })
+        .some(
+          (animation) =>
+            animation.effect.getComputedTiming().iterations !== Infinity,
+        ) &&
+      performance.now() - start < 3000
+    );
+    return {
+      rounded: frames.findLast((frame) => frame.ends !== null)?.ends ?? null,
+      gaps: [...new Set(frames.flatMap((frame) => frame.gaps))],
+      square: !frames.some((frame) => frame.middle.some(Boolean)),
+    };
+  }, group);
