@@ -1,5 +1,6 @@
 @import url("~/@fortawesome/fontawesome-free/css/all.css") layer(base);
 @import url("@/assets/components/status.scss") layer(base);
+@import url("@/assets/components/groups.scss") layer(base);
 @import url("@/assets/components/badges.scss") layer(base);
 @import url("@/assets/webfonts/webfonts.scss") layer(base);
 
@@ -268,6 +269,16 @@
         }
       }
 
+      .fade-enter-active,
+      .fade-leave-active {
+        transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .fade-enter-from,
+      .fade-leave-to {
+        opacity: 0;
+      }
+
       .title {
         font-size: 1.1em;
         line-height: 1.3em;
@@ -409,6 +420,15 @@
           outline: 2px solid var(--highlight-secondary);
           outline-offset: -2px;
         }
+      }
+
+      .card-pin {
+        position: absolute;
+        inset-block-start: 0.5rem;
+        inset-inline-start: 0.5rem;
+        font-size: 0.7rem;
+        color: color-mix(in srgb, var(--text-subtitle) 60%, transparent);
+        pointer-events: none;
       }
 
       // Lifts real controls above the `.card-link` overlay. Not the tag: it
@@ -628,13 +648,19 @@
       @media (prefers-reduced-motion: reduce) {
         .card,
         .tag,
-        .tag .tag-text {
+        .tag .tag-text,
+        .fade-enter-active,
+        .fade-leave-active {
           transition: none;
         }
 
         .card-wrapper:hover .card {
           transform: none;
         }
+      }
+
+      .is-contents {
+        display: contents;
       }
 
       .layout-vertical {
@@ -646,14 +672,58 @@
           border-radius: 0;
         }
 
-        .column > div:first-of-type .card {
+        .column
+          > div:is(
+            :first-of-type,
+            :nth-child(1 of div:not(.is-hidden):not(.is-ending))
+          )
+          .card {
           border-top-left-radius: var(--card-radius);
           border-top-right-radius: var(--card-radius);
         }
 
-        .column > div:last-child .card {
+        .column
+          > div:is(
+            :last-child,
+            :nth-last-child(1 of div:not(.is-hidden):not(.is-ending))
+          )
+          .card {
           border-bottom-left-radius: var(--card-radius);
           border-bottom-right-radius: var(--card-radius);
+        }
+
+        .column.is-foldable > div:first-of-type {
+          border-top-left-radius: var(--card-radius);
+          border-top-right-radius: var(--card-radius);
+        }
+
+        .column.is-foldable > div:last-child {
+          border-bottom-left-radius: var(--card-radius);
+          border-bottom-right-radius: var(--card-radius);
+        }
+
+        .column.is-foldable
+          > .is-ending:is(
+            :not(div:not(.is-hidden):not(.is-ending) ~ div),
+            :not(:has(~ div:not(.is-hidden):not(.is-ending)))
+          ) {
+          opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          .column.is-foldable
+            > div:is(
+              :nth-child(1 of div:not(.is-hidden):not(.is-ending)),
+              :nth-last-child(1 of div:not(.is-hidden):not(.is-ending))
+            )
+            .card {
+            transition-property: transform, border-color, border-radius;
+            transition-duration: 300ms, 300ms, 150ms;
+          }
+
+          .column.is-foldable > .is-ending {
+            transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+          }
         }
       }
 

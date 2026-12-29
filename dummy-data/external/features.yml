@@ -27,14 +27,6 @@ message:
   icon: "fas fa-circle-info"
   content: "This page is loaded through <code>externalConfig</code>, and its search hotkey is <kbd>Shift</kbd>."
 
-links:
-  - name: "Home"
-    icon: "fas fa-house"
-    url: "#"
-  - name: "Minimal"
-    icon: "fas fa-eye-slash"
-    url: "#minimal"
-
 services:
   - name: "Cards and links"
     icon: "fa-solid fa-link"
@@ -92,10 +84,6 @@ services:
       - name: "No link"
         icon: "fas fa-unlink"
         subtitle: "A card without a url"
-      - name: "Go to the minimal page"
-        icon: "fas fa-eye-slash"
-        subtitle: "Links to #minimal"
-        url: "#minimal"
       - name: "Copy to clipboard"
         type: "CopyToClipboard"
         icon: "fas fa-copy"

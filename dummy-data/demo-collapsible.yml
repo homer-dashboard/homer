@@ -1,0 +1,7 @@
+---
+subtitle: "Every smart card, in collapsible groups"
+documentTitle: "Homer demo: collapsible"
+collapsible: true
+
+defaults:
+  collapsed: true

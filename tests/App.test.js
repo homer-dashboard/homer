@@ -1,9 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, shallowMount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { stringify } from "yaml";
 import App from "@/App.vue";
+import ServiceGroups from "@/components/ServiceGroups.vue";
 import ServiceGroup from "@/components/ServiceGroup.vue";
 import GroupHeader from "@/components/GroupHeader.vue";
+import SettingToggle from "@/components/SettingToggle.vue";
 
 const ROOT = "assets/config.yml";
 const REMOTE = "https://config.example/homer.yml";
@@ -28,17 +31,31 @@ const ConnectivityChecker = {
   methods: { checkOffline },
 };
 
-const mountApp = async () => {
+const mountApp = async (stubs) => {
   const wrapper = shallowMount(App, {
-    global: { stubs: { ConnectivityChecker } },
+    global: {
+      stubs: {
+        ConnectivityChecker,
+        ServiceGroups: false,
+        teleport: false,
+        ...stubs,
+      },
+    },
   });
   await flushPromises();
   return wrapper;
 };
 
+let screen;
+
 beforeEach(() => {
   window.location.hash = "";
   checkOffline.mockClear();
+  screen = { matches: true };
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query) => (query.startsWith("screen") ? screen : { matches: true })),
+  );
   vi.spyOn(console, "info").mockImplementation(() => {});
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
@@ -233,14 +250,31 @@ describe("buildDashboard", () => {
     expect(app.vm.config.defaults.colorTheme).toBe("dark");
   });
 
-  it("closes the mobile menu when the dashboard is rebuilt", async () => {
+  it("closes the mobile menu at once when the dashboard is rebuilt", async () => {
+    const cancel = vi.fn();
+    Element.prototype.getAnimations = () => [
+      { effect: { getKeyframes: () => [{ clipPath: "inset(0)" }] }, cancel },
+    ];
     serve({ [ROOT]: { body: "title: Home\n" } });
     const app = await mountApp();
     app.vm.showMenu = true;
 
     await app.vm.buildDashboard();
+    delete Element.prototype.getAnimations;
 
     expect(app.vm.showMenu).toBe(false);
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it("lets a closing mobile menu finish when the dashboard is rebuilt", async () => {
+    serve({ [ROOT]: { body: "title: Home\n" } });
+    const app = await mountApp();
+    app.vm.showMenu = true;
+    app.vm.closingMenu = true;
+
+    await app.vm.buildDashboard();
+
+    expect(app.vm.showMenu).toBe(true);
   });
 
   it("ignores a build that finishes after a newer one", async () => {
@@ -305,97 +339,264 @@ describe("connectivityCheck", () => {
   });
 });
 
-describe("filterServices", () => {
+describe("search", () => {
   const services = [
     {
       name: "Apps",
-      items: [{ name: "Jira" }, { name: "Wiki" }],
+      items: [{ name: "Jira", url: "https://jira.example" }, { name: "Wiki" }],
     },
-    {
-      name: "Ops",
-      items: [{ name: "Jira" }, { name: "Grafana" }],
-    },
-    {
-      name: 2024,
-      items: [{ name: "Calendar" }],
-    },
+    { name: "Ops", items: [{ name: "Grafana" }] },
   ];
 
-  const mountWithServices = () => {
-    serve({ [ROOT]: { body: stringify({ title: "Home", services }) } });
-    return mountApp();
+  const mountWithServices = (stubs) => {
+    serve({
+      [ROOT]: { body: stringify({ title: "Home", navbar: true, services }) },
+    });
+    return mountApp(stubs);
   };
 
-  it("keeps item matches under their original group names", async () => {
-    const app = await mountWithServices();
+  const groups = (app) => app.findAllComponents(ServiceGroup);
+  const filters = (app) => groups(app).map((group) => group.props("filter"));
+  const heading = (app) => app.findComponent(GroupHeader);
 
-    app.vm.filterServices("jira");
+  const type = async (app, value) => {
+    app.vm.filter = value;
+    await nextTick();
+  };
 
-    expect(app.vm.services.map((group) => group.name)).toEqual(["Apps", "Ops"]);
-    expect(
-      app.vm.services.map((group) => group.items.map((item) => item.name)),
-    ).toEqual([["Jira"], ["Jira"]]);
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  it("matches a group name and shows all of its services", async () => {
-    const app = await mountWithServices();
-
-    app.vm.filterServices("ops");
-
-    expect(app.vm.services).toHaveLength(1);
-    expect(app.vm.services[0].name).toBe("Ops");
-    expect(app.vm.services[0].items.map((item) => item.name)).toEqual([
-      "Jira",
-      "Grafana",
-    ]);
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("matches names that YAML reads as numbers", async () => {
+  it("shows the results once typing settles, on the same groups", async () => {
     const app = await mountWithServices();
+    const before = groups(app).map((group) => group.vm);
 
-    app.vm.filterServices("2024");
+    await type(app, "ji");
+    vi.advanceTimersByTime(100);
+    await type(app, "jira");
+    vi.advanceTimersByTime(199);
+    await flushPromises();
+    expect(filters(app)).toEqual(["", ""]);
 
-    expect(app.vm.services.map((group) => group.name)).toEqual([2024]);
-  });
-
-  it("searches a page without services", async () => {
-    serve({ [ROOT]: { body: "title: Home\nservices:\n" } });
-    const app = await mountApp();
-
-    app.vm.filterServices("jira");
-
-    expect(app.vm.services).toEqual([]);
+    vi.advanceTimersByTime(1);
+    await flushPromises();
+    expect(filters(app)).toEqual(["jira", "jira"]);
+    expect(groups(app).map((group) => group.vm)).toEqual(before);
   });
 
   it("heads the results with the search, with or without matches", async () => {
     const app = await mountWithServices();
-    const heading = () => app.findComponent(GroupHeader).props("group");
 
-    app.vm.filterServices("jira");
+    await type(app, "jira");
+    vi.runAllTimers();
     await flushPromises();
-    expect(heading()).toEqual({ name: "jira", icon: "fas fa-search" });
+    expect(heading(app).props("group")).toEqual({
+      name: "jira",
+      icon: "fas fa-search",
+    });
 
-    app.vm.filterServices("zzz");
+    await type(app, "zzz");
+    vi.runAllTimers();
     await flushPromises();
-    expect(heading()).toEqual({ name: "zzz", icon: "fas fa-search" });
-    expect(app.vm.services).toEqual([]);
+    expect(heading(app).props("group").name).toBe("zzz");
   });
 
-  it("restores every group when the filter is cleared", async () => {
+  it("clears the search at once", async () => {
     const app = await mountWithServices();
-    app.vm.filterServices("jira");
+    await type(app, "jira");
+    vi.runAllTimers();
+    await flushPromises();
 
-    app.vm.filterServices();
+    await type(app, "");
+    await flushPromises();
 
-    expect(app.vm.services).toEqual(services);
+    expect(filters(app)).toEqual(["", ""]);
+    expect(heading(app).exists()).toBe(false);
+  });
+
+  it("opens the first match on Enter, before its results show", async () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => {});
+    const app = await mountWithServices();
+
+    await type(app, "jira");
+    app.vm.navigateToFirstService();
+
+    expect(open).toHaveBeenCalledWith("https://jira.example", "_self");
+    expect(filters(app)).toEqual(["", ""]);
+  });
+
+  it("applies a search from the address at once", async () => {
+    window.history.replaceState(null, "", "?search=jira");
+    const app = await mountWithServices({
+      Navbar: { template: "<nav><slot /></nav>" },
+      SearchInput: false,
+    });
+    window.history.replaceState(null, "", "/");
+
+    expect(filters(app)).toEqual(["jira", "jira"]);
   });
 
   it("keeps searching when the dashboard is built again", async () => {
     const app = await mountWithServices();
-    app.vm.filterServices("jira");
+    await type(app, "jira");
+    vi.runAllTimers();
+    await flushPromises();
 
     await app.vm.buildDashboard();
+    await flushPromises();
 
-    expect(app.vm.services.map((group) => group.name)).toEqual(["Apps", "Ops"]);
+    expect(filters(app)).toEqual(["jira", "jira"]);
+  });
+});
+
+describe("layout switch", () => {
+  afterEach(() => {
+    delete Element.prototype.animate;
+    localStorage.clear();
+  });
+
+  it("fades the groups through the switch", async () => {
+    const faded = [];
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    Element.prototype.animate = function () {
+      faded.push(this);
+      return { finished: Promise.resolve(), cancel: () => {} };
+    };
+    serve({ [ROOT]: { body: "title: Home\n" } });
+    const app = await mountApp({
+      Navbar: { template: "<nav><slot /></nav>" },
+      SettingToggle: false,
+    });
+
+    await app.findComponent(SettingToggle).trigger("click");
+    await flushPromises();
+
+    expect(faded[0]).toBe(app.find(".columns").element);
+    expect(app.find(".columns").classes()).not.toContain("layout-vertical");
+  });
+
+  it("applies the layout of a page opened mid-switch", async () => {
+    const fading = [];
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    Element.prototype.animate = () => ({
+      finished: new Promise((resolve) => fading.push(resolve)),
+      cancel: () => {},
+    });
+    serve({
+      [ROOT]: { body: "defaults:\n  layout: columns\n" },
+      "assets/media.yml": { body: "defaults:\n  layout: list\n" },
+    });
+    const app = await mountApp({
+      Navbar: { template: "<nav><slot /></nav>" },
+      SettingToggle: false,
+    });
+    const toggle = app.findComponent(SettingToggle);
+    const settle = async () => {
+      fading.forEach((resolve) => resolve());
+      await flushPromises();
+    };
+
+    await toggle.trigger("click");
+    await settle();
+    await toggle.trigger("click");
+    window.location.hash = "#media";
+    await app.vm.buildDashboard();
+    await settle();
+
+    expect(app.find(".columns").classes()).not.toContain("layout-vertical");
+  });
+});
+
+const group = (name, count) => ({
+  ...(name && { name }),
+  items: Array.from({ length: count }, (_, index) => ({
+    name: `${name || "Card"} ${index}`,
+  })),
+});
+
+const mountAttached = async (config) => {
+  serve({ [ROOT]: { body: stringify(config) } });
+  const wrapper = shallowMount(App, {
+    global: {
+      stubs: { ConnectivityChecker, ServiceGroups: false, teleport: false },
+    },
+    attachTo: document.body,
+  });
+  await flushPromises();
+  return wrapper;
+};
+
+describe("groups", () => {
+  const services = [
+    group("Media", 5),
+    group("Monitoring", 1),
+    group("Network", 1),
+    group("Home", 1),
+  ];
+  const config = { columns: "3", packedColumns: true, services };
+
+  const stacks = (app) => {
+    const groups = app.findAllComponents(ServiceGroup);
+    const label = (element) =>
+      groups.find((wrapper) => wrapper.element === element).props("group").name;
+    return app
+      .findAll(".group-stack")
+      .map((stack) => [...stack.element.children].map(label));
+  };
+
+  it("hands the page's groups and options to the grid", async () => {
+    const app = await mountAttached({
+      ...config,
+      proxy: { useCredentials: true },
+    });
+
+    expect(app.findComponent(ServiceGroups).props()).toMatchObject({
+      services,
+      columns: "3",
+      packedColumns: true,
+      proxy: { useCredentials: true },
+      filter: "",
+      vertical: true,
+      page: "default",
+    });
+  });
+
+  it("hands collapsible and defaults.collapsed to the grid", async () => {
+    const app = await mountAttached({
+      collapsible: false,
+      defaults: { collapsed: true },
+      services,
+    });
+
+    expect(app.findComponent(ServiceGroups).props()).toMatchObject({
+      collapsible: false,
+      collapsedByDefault: true,
+    });
+  });
+
+  it("keeps the groups in their order on another page", async () => {
+    const app = await mountAttached(config);
+    serve({
+      [ROOT]: { body: stringify(config) },
+      "assets/media.yml": { body: "subtitle: Media\n" },
+    });
+
+    window.location.hash = "#media";
+    await app.vm.buildDashboard();
+    await flushPromises();
+
+    expect(app.vm.currentPage).toBe("media");
+    expect(app.findComponent(ServiceGroups).props("page")).toBe("media");
+    expect(stacks(app)).toEqual([
+      ["Media"],
+      ["Monitoring", "Home"],
+      ["Network"],
+    ]);
   });
 });
