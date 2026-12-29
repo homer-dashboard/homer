@@ -629,17 +629,22 @@
         border-radius: 0.3125rem;
         padding: 0;
         overflow: hidden;
-        color: #ffffff;
         // Collapsed, it is a sliver in the gutter between two cards.
         pointer-events: none;
         transition: padding 0.12s ease-out;
 
+        &,
         &:hover {
-          color: #ffffff;
+          color: hsl(
+            var(--bulma-tag-h),
+            var(--bulma-tag-s),
+            var(--bulma-tag-color-l, var(--bulma-light-invert-l))
+          );
         }
 
         &:not([class*="is-"]) {
           background-color: var(--highlight-secondary);
+          color: #ffffff;
         }
 
         .tag-text {
