@@ -48,6 +48,41 @@ describe("demo page", () => {
     });
   });
 
+  it("reaches the theme and layout toggles with Tab, which keep the focus", async () => {
+    const focused = () =>
+      page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+    await page.focus("#search");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => !document.querySelector(".layout-vertical"),
+    );
+    const layout = await focused();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector(".layout-vertical"),
+    );
+    await page.keyboard.press("Shift+Tab");
+    for (let press = 0; press < 3; press++) {
+      await page.keyboard.press("Enter");
+    }
+    await page.waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation.playState === "running" &&
+              animation.effect.getTiming().iterations !== Infinity,
+          ),
+    );
+
+    expect([layout, await focused()]).toEqual([
+      "Toggle layout",
+      "Toggle dark mode",
+    ]);
+  });
+
   it("renders the page configuration", async () => {
     expect(
       await page.evaluate(() => ({
@@ -180,6 +215,25 @@ describe("demo page on a phone", () => {
       narrow: 0,
       cut: ["Infrastructure, storage and virtual machines"],
     });
+  });
+
+  it("opens the navbar links from the keyboard", async () => {
+    const shown = () =>
+      page.$$eval(".navbar-start a", (links) =>
+        links.some((link) => link.checkVisibility()),
+      );
+    await page.focus(".navbar-brand a");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    const first = await page.evaluate(
+      () =>
+        document.activeElement === document.querySelector(".navbar-start a"),
+    );
+    await page.focus(".navbar-brand a");
+    await page.keyboard.press("Enter");
+    await expect.poll(shown).toBe(false);
+
+    expect(first).toBe(true);
   });
 
   it("ends cut card text with an ellipsis", async () => {

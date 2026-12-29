@@ -41,6 +41,7 @@
 
         <SettingToggle
           name="vlayout"
+          aria-label="Toggle layout"
           icon="fa-list"
           icon-alt="fa-columns"
           :default-value="config.defaults.layout == 'columns'"

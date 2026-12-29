@@ -170,6 +170,7 @@
         a {
           color: var(--text-header);
           padding: 0.5rem 0.75rem;
+          outline-offset: -2px;
           &:hover,
           &:focus {
             color: var(--text-header);
@@ -250,10 +251,6 @@
         }
         .navbar-start {
           overflow: hidden;
-
-          .navbar-item {
-            outline-offset: -2px;
-          }
         }
       }
     }
@@ -579,6 +576,11 @@
 
           > span {
             margin-inline-end: 0.25rem;
+          }
+
+          &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
           }
         }
       }
