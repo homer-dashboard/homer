@@ -186,6 +186,11 @@ services:
             target: "_blank" # optional
             # color: "#e8f0fe" # optional pill background, the text keeps the theme's link color
             # color: { light: "#e8f0fe", dark: "#2b3a55" } # or one per theme, like logo
+          - name: "Search"
+            url: "https://www.reddit.com/r/selfhosted/search/?q={input}"
+            prompt: "Search r/selfhosted for" # optional, asks for a value before opening, which replaces {input} in the url
+            # prompt: { label: "Path", encode: false } # or inserts the value as typed instead of URL-encoding it, for example a path
+            target: "_blank"
       - name: "Another one"
         logo: "assets/tools/sample2.png"
         subtitle: "Another application"

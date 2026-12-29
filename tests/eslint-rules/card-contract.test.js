@@ -56,6 +56,11 @@ tester.run("card-contract", rule, {
   </Generic>`,
     }),
     card({
+      template: `<Generic :item="item">
+    <template #aside><Modal><template #footer>x</template></Modal></template>
+  </Generic>`,
+    }),
+    card({
       script: `${SCRIPT}\nconst LEVEL_STATE = { ok: "online", ko: "offline" };\nconst badge = { tone: "danger", state: "busy" };`,
     }),
     card({

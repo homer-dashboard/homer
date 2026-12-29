@@ -1,6 +1,7 @@
 @import url("~/@fortawesome/fontawesome-free/css/all.css") layer(base);
 @import url("@/assets/components/status.scss") layer(base);
 @import url("@/assets/components/badges.scss") layer(base);
+@import url("@/assets/components/modal.scss") layer(base);
 @import url("@/assets/webfonts/webfonts.scss") layer(base);
 
 @mixin ellipsis() {
@@ -545,7 +546,7 @@
         gap: 0.35rem;
         max-width: calc(100% - var(--card-pad));
 
-        a {
+        :is(a, button) {
           pointer-events: auto;
           min-width: 0;
           overflow: hidden;
@@ -555,10 +556,21 @@
           line-height: 1.35;
           padding: 1px 7px;
           border-radius: 100px;
+          color: var(--link);
           background-color: var(--background);
+
+          &:hover {
+            color: var(--link-hover);
+          }
 
           > span {
             margin-inline-end: 0.25rem;
+          }
+        }
+
+        @media (forced-colors: active) {
+          button {
+            border: 1px solid currentColor;
           }
         }
       }

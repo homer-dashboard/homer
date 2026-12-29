@@ -400,6 +400,27 @@
             { "$ref": "#/definitions/ThemeVariant" }
           ],
           "description": "Optional background color for the pill"
+        },
+        "prompt": {
+          "anyOf": [
+            { "type": "string" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label"],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Label of the field"
+                },
+                "encode": {
+                  "type": "boolean",
+                  "description": "Set to false to insert the value as typed, for example a path, instead of URL-encoding it"
+                }
+              }
+            }
+          ],
+          "description": "Asks for a value before the link opens, with this text as its label, or an object with a label and encode. The value replaces {input} in the url"
         }
       },
       "required": ["url"],

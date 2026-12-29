@@ -66,13 +66,12 @@
           </div>
           <div v-if="item.quick || item.tag" class="card-lane">
             <p v-if="item.quick" class="quicklinks">
-              <a
+              <component
+                :is="link.prompt ? 'button' : 'a'"
                 v-for="(link, linkIndex) in item.quick"
                 :key="linkIndex"
                 :style="quickLinkStyle(link)"
-                :href="link.url"
-                :target="link.target"
-                rel="noreferrer"
+                v-bind="quickLinkAttrs(link)"
               >
                 <span v-if="link.icon"
                   ><Icon
@@ -80,7 +79,7 @@
                     class="fa-fw"
                     :icon="link.icon" /></span
                 >{{ link.name }}
-              </a>
+              </component>
             </p>
             <div v-if="item.tag" class="tag-slot">
               <a
@@ -99,6 +98,14 @@
         </div>
       </div>
     </div>
+    <PromptDialog
+      v-if="asking"
+      :title="item.name"
+      :label="prompt.label"
+      :button="asking.name"
+      @submit="openWith"
+      @close="asking = null"
+    />
   </div>
 </template>
 
@@ -106,6 +113,7 @@
 import { capCount } from "@/utils/format.js";
 import Logo from "@/components/Logo.vue";
 import Icon from "@/components/Icon.vue";
+import PromptDialog from "@/components/PromptDialog.vue";
 import theme from "@/mixins/theme.js";
 
 const isEmpty = (badge) =>
@@ -122,6 +130,7 @@ export default {
   components: {
     Logo,
     Icon,
+    PromptDialog,
   },
   mixins: [theme],
   props: {
@@ -130,6 +139,9 @@ export default {
     status: Object,
     badges: Array,
   },
+  data: () => ({
+    asking: null,
+  }),
   computed: {
     cardStyle() {
       const background = this.themeVariant(
@@ -144,11 +156,34 @@ export default {
         .filter((badge) => !hidden.includes(badge.key) && !isEmpty(badge))
         .map((badge) => ({ ...badge, text: badgeText(badge) }));
     },
+    prompt() {
+      const prompt = this.asking?.prompt;
+      return typeof prompt === "string" ? { label: prompt } : prompt;
+    },
   },
   methods: {
     quickLinkStyle(link) {
       const color = this.themeVariant(link.color, `${link.name} color`);
       return color ? `background-color:${color};` : null;
+    },
+    quickLinkAttrs(link) {
+      return link.prompt
+        ? {
+            type: "button",
+            "aria-haspopup": "dialog",
+            onClick: () => (this.asking = link),
+          }
+        : { href: link.url, target: link.target, rel: "noreferrer" };
+    },
+    openWith(value) {
+      const { url, target } = this.asking;
+      const input =
+        this.prompt.encode === false ? value : encodeURIComponent(value);
+      Object.assign(document.createElement("a"), {
+        href: url.replaceAll("{input}", () => input),
+        target: target ?? "",
+        rel: "noreferrer",
+      }).click();
     },
   },
 };
