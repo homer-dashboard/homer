@@ -792,14 +792,14 @@
         padding: 2px 12px 2px 30px;
         transition: all 100ms linear;
         transition-property: width, color, background-color;
-        color: #ffffff;
+        color: var(--text-header);
         height: 30px;
         width: 100px;
 
         &:focus {
-          color: #000000;
+          color: var(--text);
           width: 250px;
-          background-color: #ffffff;
+          background-color: var(--background);
         }
       }
 
@@ -812,11 +812,11 @@
         font-weight: 900;
         width: 20px;
         height: 20px;
-        color: #ffffff;
+        color: var(--text-header);
       }
 
       &:focus-within .search-label::before {
-        color: #6e6e6e;
+        color: var(--text-subtitle);
       }
     }
 

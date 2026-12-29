@@ -281,6 +281,28 @@ describe("features page", () => {
     ).toEqual({ theme: "theme-classic", readable: true });
   });
 
+  it("draws the focused search in the theme's colours", async () => {
+    await page.focus("#search");
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    expect(
+      await page.evaluate(() => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--text)";
+        probe.style.backgroundColor = "var(--background)";
+        document.querySelector("#app").append(probe);
+        const theme = getComputedStyle(probe);
+        const search = getComputedStyle(document.querySelector("#search"));
+        const colours = [
+          search.color === theme.color,
+          search.backgroundColor === theme.backgroundColor,
+        ];
+        probe.remove();
+        return colours;
+      }),
+    ).toEqual([true, true]);
+    await page.evaluate(() => document.activeElement.blur());
+  });
+
   it("applies smart card options: headers, credentials and hide", async () => {
     expect(
       await page.evaluate(() =>
