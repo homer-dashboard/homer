@@ -48,6 +48,22 @@ describe("demo page", () => {
     });
   });
 
+  it("rings the whole logo when Tab reaches its link", async () => {
+    await page.focus(".navbar-start a");
+    await page.keyboard.press("Shift+Tab");
+
+    expect(
+      await page.evaluate(() => {
+        const link = document.activeElement;
+        return [
+          link.matches(".logo a"),
+          getComputedStyle(link).outlineStyle,
+          getComputedStyle(link.querySelector("img")).outlineStyle,
+        ];
+      }),
+    ).toEqual([true, "none", "solid"]);
+  });
+
   it("reaches the theme and layout toggles with Tab, which keep the focus", async () => {
     const focused = () =>
       page.evaluate(() => document.activeElement.getAttribute("aria-label"));

@@ -162,6 +162,15 @@
             max-height: 70px;
             max-width: 70px;
           }
+
+          a:focus-visible {
+            outline: none;
+
+            img {
+              outline: 2px solid var(--text-header);
+              outline-offset: -2px;
+            }
+          }
         }
       }
       .navbar {
@@ -170,6 +179,7 @@
         a {
           color: var(--text-header);
           padding: 0.5rem 0.75rem;
+          outline-color: var(--text-header);
           outline-offset: -2px;
           &:hover,
           &:focus {
