@@ -323,6 +323,32 @@ The last run on `main`: green when it passed, busy while it runs, red otherwise.
       label: "{workflow_runs.0.conclusion}"
 ```
 
+### Two percentages from one response
+
+The USDC reserve on Aave Base reports supply APY and variable borrow APR as
+percentages. Give each rate its own subtitle item so a missing rate drops out
+without leaving a stray label or percent sign. A rate of zero still shows.
+
+```yaml
+- name: "USDC on Base"
+  type: "JSON"
+  icon: "fa-solid fa-percent"
+  url: "https://www.bitpont.com/earn/base/aave/usdc/"
+  endpoint: "https://www.bitpont.com/api/v1/read/aave.reserve?network=base"
+  updateIntervalMs: 600000
+  mapping:
+    subtitle:
+      - value: "{data.apy}% APY"
+      - value: "{data.variableBorrowApr}% APR"
+    status:
+      value: "state"
+      online: ["available"]
+      label: "state"
+```
+
+The status shows data availability. Open the reserve page to check when the rates
+were observed and whether supplying or borrowing is enabled.
+
 ### A status page
 
 Many status pages, like GitHub's and Cloudflare's, run on Atlassian Statuspage and answer at `/api/v2/summary.json`:
