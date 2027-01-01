@@ -4,6 +4,7 @@
 
 <script>
 import theme from "@/mixins/theme.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 
 export default {
   name: "Logo",
@@ -20,7 +21,7 @@ export default {
   },
   computed: {
     url() {
-      return this.themeVariant(this.src, this.alt);
+      return resolveUrl(this.themeVariant(this.src, this.alt));
     },
   },
 };

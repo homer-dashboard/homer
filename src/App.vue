@@ -121,6 +121,7 @@ import {
   reveal,
   swap,
 } from "@/utils/motion.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 import { firstMatch } from "@/utils/search.js";
 
 import Navbar from "./components/Navbar.vue";
@@ -281,7 +282,7 @@ export default {
           addtionnal_styles = [addtionnal_styles];
         }
         for (const file of addtionnal_styles) {
-          stylesheet += `@import "${file}";`;
+          stylesheet += `@import "${resolveUrl(file)}";`;
         }
         this.createStylesheet(stylesheet);
       }
@@ -294,7 +295,7 @@ export default {
         throw Error(`externalConfig loops back to ${url}`);
       }
       const options = fetchOptions({ item, init: { cache: "no-cache" } });
-      const request = fetch(url, options).catch((error) => {
+      const request = fetch(resolveUrl(url), options).catch((error) => {
         throw Error(`Couldn't reach ${url}`, { cause: error });
       });
 
@@ -337,7 +338,10 @@ export default {
     navigateToFirstService: function (target) {
       try {
         const service = firstMatch(this.config.services, this.filter);
-        window.open(service.url, target || service.target || "_self");
+        window.open(
+          resolveUrl(service.url),
+          target || service.target || "_self",
+        );
       } catch {
         console.warn("fail to open service");
       }

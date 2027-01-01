@@ -8,6 +8,8 @@
 </template>
 
 <script>
+import resolveUrl from "@/utils/resolveUrl.js";
+
 export default {
   name: "Icon",
   inheritAttrs: false,
@@ -23,7 +25,7 @@ export default {
     },
     mask() {
       try {
-        const url = new URL(this.icon, document.baseURI).href;
+        const url = new URL(resolveUrl(this.icon), document.baseURI).href;
         return { "--icon-url": `url(${JSON.stringify(url)})` };
       } catch {
         return null;

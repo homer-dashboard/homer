@@ -29,7 +29,7 @@
               :key="key"
               class="navbar-item"
               rel="noreferrer"
-              :href="link.url"
+              :href="resolveUrl(link.url)"
               :target="link.target"
             >
               <Icon v-if="link.icon" class="fa-fw" :icon="link.icon" />
@@ -46,6 +46,7 @@
 </template>
 
 <script>
+import resolveUrl from "@/utils/resolveUrl.js";
 import Icon from "./Icon.vue";
 
 export default {
@@ -70,6 +71,7 @@ export default {
     },
   },
   methods: {
+    resolveUrl,
     isSmallScreen: function () {
       return window.matchMedia("screen and (max-width: 1023px)").matches;
     },

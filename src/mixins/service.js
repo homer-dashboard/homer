@@ -1,5 +1,6 @@
 import updateScheduler from "@/utils/updateScheduler.js";
 import fetchOptions from "@/utils/fetchOptions.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 
 export default {
   props: {
@@ -31,7 +32,7 @@ export default {
   created: function () {
     // Custom service often consume info from an API using the item link (url) as a base url,
     // but sometimes the base url is different. An optional alternative URL can be provided with the "endpoint" key.
-    this.endpoint = this.item.endpoint || this.item.url;
+    this.endpoint = resolveUrl(this.item.endpoint || this.item.url);
 
     if (this.endpoint && this.endpoint.endsWith("/")) {
       this.endpoint = this.endpoint.slice(0, -1);

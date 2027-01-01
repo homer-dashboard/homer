@@ -178,8 +178,7 @@
       "additionalProperties": false,
       "properties": {
         "url": {
-          "type": "string",
-          "format": "uri"
+          "type": "string"
         },
         "mapping": {
           "$ref": "#/definitions/Mapping",
