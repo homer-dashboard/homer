@@ -490,6 +490,26 @@
       "type": "boolean",
       "description": "Show navbar. If not set, it shows unless links is null or false"
     },
+    "toggles": {
+      "anyOf": [
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "properties": {
+            "theme": {
+              "type": "boolean",
+              "description": "Show the light/dark toggle. If false, defaults.colorTheme always applies"
+            },
+            "layout": {
+              "type": "boolean",
+              "description": "Show the layout toggle. If false, defaults.layout always applies"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "Show the theme and layout toggles, default is true. Without a toggle, its setting in defaults always applies, whatever was picked before"
+    },
     "hotkey": {
       "$ref": "#/definitions/Hotkey",
       "description": "Define hotkeys, for example for search"

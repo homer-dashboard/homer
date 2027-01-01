@@ -85,6 +85,8 @@ If you serve Homer yourself rather than using the Docker image, you might want t
 
 A theme or layout picked with the navbar toggles that differs from the page's `defaults` is saved in your browser and takes precedence, on every page. To clear it, switch the toggle back to the page's default, or cycle the theme toggle to auto (the half-filled circle), which follows your device until you reload or open a page with a different default theme. A private window shows what a first-time visitor gets.
 
+To always apply your defaults, for everyone, hide the toggles with `toggles: false`.
+
 ## I put my API key into the OpenWeather service and it still isn't working
 
 If you have just made an OpenWeatherMap account and/or a newly-made API key, there is a high chance that you need to wait for it to be activated (often a few hours). If after waiting it still doesn't work, make sure to check the location you have provided since it may be an invalid location.
