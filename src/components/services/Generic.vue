@@ -21,13 +21,6 @@
             :aria-label="item.url ? item.name : null"
             rel="noreferrer"
           ></a>
-          <Transition name="fade">
-            <i
-              v-if="cardFold === 'pinned'"
-              class="fa-solid fa-thumbtack card-pin"
-              aria-hidden="true"
-            ></i>
-          </Transition>
           <slot name="icon">
             <div v-if="item.icon" class="card-icon">
               <figure class="image">

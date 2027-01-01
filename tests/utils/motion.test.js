@@ -322,57 +322,88 @@ describe("motion", () => {
     await rearrange(() => {});
   });
 
-  it("folds shut from its full height and holds there until let go", async () => {
-    reduceMotion(false);
-    const page = document.getElementById("page");
-    Object.defineProperty(page, "offsetHeight", { value: 85 });
+  describe("folding a card", () => {
+    const shadow = "rgba(0, 0, 0, 0.4) 0px 2px 15px";
+    const card = (height, boxShadow) => ({
+      height,
+      boxShadow,
+      isolation: "isolate",
+    });
+    let page;
 
-    await shut([page]);
-    const [fold] = Element.prototype.animate.mock.results.map(
-      (result) => result.value,
-    );
-    expect(fold.keyframes).toEqual([
-      { overflow: "hidden", height: "85px" },
-      { overflow: "hidden", height: "0px" },
-    ]);
-    expect(fold.options).toMatchObject({ fill: "forwards" });
-    expect(page.style.overflow).toBe("");
+    beforeEach(() => {
+      reduceMotion(false);
+      page = document.getElementById("page");
+      page.innerHTML = `<div id="wrapper" class="card-wrapper"><div id="card" class="card" style="box-shadow: ${shadow}"></div></div>`;
+      Object.defineProperty(page, "offsetHeight", { value: 85 });
+    });
 
-    release([page]);
-    release([page]);
-    expect(steps).toEqual(["animate page", "cancel page"]);
-  });
+    const keyframes = () =>
+      Element.prototype.animate.mock.results.map(
+        ({ value }) => value.keyframes,
+      );
 
-  it("opens from where a fold left it, to its full height", async () => {
-    reduceMotion(false);
-    const page = document.getElementById("page");
-    Object.defineProperty(page, "offsetHeight", { value: 85 });
-    page.getBoundingClientRect = () => ({ height: 30 });
+    it("shuts from its full height, shadow and tag included, and holds there until let go", async () => {
+      await shut([page]);
 
-    await open([page]);
-    shut([page]);
-    await open([page]);
+      expect(keyframes()).toEqual([
+        [card("85px", shadow), card("0px", "none")],
+        [
+          {
+            height: "100%",
+            overflow: "hidden",
+            paddingInlineEnd: "0.2rem",
+            marginInlineEnd: "-0.2rem",
+          },
+          {
+            height: "100%",
+            overflow: "hidden",
+            paddingInlineEnd: "0rem",
+            marginInlineEnd: "0rem",
+          },
+        ],
+        [{ boxShadow: "none" }, { boxShadow: "none" }],
+      ]);
+      const [fold] = Element.prototype.animate.mock.results;
+      expect(fold.value.options).toMatchObject({ fill: "forwards" });
+      expect(page.style.overflow).toBe("");
 
-    const [first, fold, back] = Element.prototype.animate.mock.results.map(
-      (result) => result.value,
-    );
-    expect(first.keyframes.map(({ height }) => height)).toEqual([
-      "0px",
-      "85px",
-    ]);
-    expect(first.options).toMatchObject({ fill: "none" });
-    expect(fold.keyframes.map(({ height }) => height)).toEqual(["30px", "0px"]);
-    expect(back.keyframes.map(({ height }) => height)).toEqual([
-      "30px",
-      "85px",
-    ]);
-    expect(steps).toEqual([
-      "animate page",
-      "cancel page",
-      "animate page",
-      "cancel page",
-      "animate page",
-    ]);
+      release([page]);
+      release([page]);
+      expect(steps).toEqual([
+        "animate page",
+        "animate wrapper",
+        "animate card",
+        "cancel page",
+        "cancel wrapper",
+        "cancel card",
+      ]);
+    });
+
+    it("opens from where a fold left it, to its full height", async () => {
+      page.getBoundingClientRect = () => ({ height: 30 });
+
+      await open([page]);
+      page.style.boxShadow = "rgba(0, 0, 0, 0.1) 0px 1px 5px";
+      shut([page]);
+      await open([page]);
+
+      const folds = keyframes().filter((frames) => "isolation" in frames[0]);
+      expect(folds).toEqual([
+        [card("0px", "none"), card("85px", shadow)],
+        [card("30px", "rgba(0, 0, 0, 0.1) 0px 1px 5px"), card("0px", "none")],
+        [card("30px", "rgba(0, 0, 0, 0.1) 0px 1px 5px"), card("85px", shadow)],
+      ]);
+      const [first] = Element.prototype.animate.mock.results;
+      expect(first.value.options).toMatchObject({ fill: "none" });
+      expect(steps.filter((step) => step.endsWith("page"))).toEqual([
+        "animate page",
+        "cancel page",
+        "animate page",
+        "cancel page",
+        "animate page",
+      ]);
+    });
   });
 
   it("waits half a fold midway", async () => {

@@ -104,27 +104,49 @@ export function fadeOut(el) {
 }
 
 const folding = new WeakMap();
+const SHUT = { height: 0, boxShadow: "none" };
 
 function resize(elements, opening) {
   const now = elements.map((el) =>
-    folding.has(el) ? el.getBoundingClientRect().height : null,
+    folding.has(el)
+      ? {
+          height: el.getBoundingClientRect().height,
+          boxShadow: getComputedStyle(el).boxShadow,
+        }
+      : null,
   );
   release(elements);
   elements.forEach((el) => (el.style.overflow = "hidden"));
-  const full = elements.map((el) => el.offsetHeight);
+  const full = elements.map((el) => ({
+    height: el.offsetHeight,
+    boxShadow: getComputedStyle(el.querySelector(".card")).boxShadow,
+  }));
   elements.forEach((el) => (el.style.overflow = ""));
-  return elements.map((el, index) => {
-    const from = now[index] ?? (opening ? 0 : full[index]);
-    const to = opening ? full[index] : 0;
-    const animation = el.animate(
-      [
-        { overflow: "hidden", height: `${from}px` },
-        { overflow: "hidden", height: `${to}px` },
-      ],
-      { ...timing, fill: opening ? "none" : "forwards" },
-    );
-    folding.set(el, animation);
-    return animation;
+  const options = { ...timing, fill: opening ? "none" : "forwards" };
+  return elements.flatMap((el, index) => {
+    const from = now[index] ?? (opening ? SHUT : full[index]);
+    const to = opening ? full[index] : SHUT;
+    const play = (part, frame) =>
+      part.animate([frame(from), frame(to)], options);
+    const animations = [
+      play(el, ({ height, boxShadow }) => ({
+        height: `${height}px`,
+        boxShadow,
+        isolation: "isolate",
+      })),
+      play(el.querySelector(".card-wrapper"), ({ height }) => {
+        const beside = 0.2 * (height / full[index].height || 0);
+        return {
+          height: "100%",
+          overflow: "hidden",
+          paddingInlineEnd: `${beside}rem`,
+          marginInlineEnd: `${-beside}rem`,
+        };
+      }),
+      play(el.querySelector(".card"), () => ({ boxShadow: "none" })),
+    ];
+    folding.set(el, animations);
+    return animations;
   });
 }
 
@@ -136,7 +158,7 @@ export function midway() {
 
 export function release(elements) {
   elements.forEach((el) => {
-    folding.get(el)?.cancel();
+    folding.get(el)?.forEach((animation) => animation.cancel());
     folding.delete(el);
   });
 }

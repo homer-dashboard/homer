@@ -42,6 +42,28 @@ describe("GroupHeader", () => {
     expect(wrapper.emitted("toggle")).toHaveLength(1);
   });
 
+  it("shows a pin while folded, if any of its cards is pinned", async () => {
+    const group = {
+      name: "Media",
+      items: [{ name: "Immich" }, { name: "Plex", pinned: true }],
+    };
+    const wrapper = header({ collapsible: true, folded: true, group });
+
+    expect(wrapper.get(".group-pin").attributes()).toMatchObject({
+      "aria-label": "Showing pinned cards only",
+      title: "Showing pinned cards only",
+    });
+
+    await wrapper.setProps({ folded: false });
+    expect(wrapper.find(".group-pin").exists()).toBe(false);
+
+    await wrapper.setProps({
+      folded: true,
+      group: { name: "Media", items: [{ name: "Immich" }] },
+    });
+    expect(wrapper.find(".group-pin").exists()).toBe(false);
+  });
+
   it.each([
     [0, null],
     [1, "1 hidden card has an error"],

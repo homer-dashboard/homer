@@ -58,18 +58,6 @@ describe("Generic", () => {
 });
 
 describe("Generic in a collapsible group", () => {
-  it("shows a thumbtack on a pinned card, which stays put", async () => {
-    const card = mountCard();
-    expect(card.find(".card-pin").exists()).toBe(false);
-
-    cardFold.value = "pinned";
-    await nextTick();
-    expect(card.find(".card-pin").exists()).toBe(true);
-    expect(root(card).classes()).toEqual([]);
-    expect(fade).not.toHaveBeenCalled();
-    expect(fadeOut).not.toHaveBeenCalled();
-  });
-
   it("fades out and tells its group, letting go once it hides it", async () => {
     const card = mountCard();
 

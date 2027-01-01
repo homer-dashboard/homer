@@ -3,7 +3,6 @@ import { parse } from "yaml";
 import demo from "../../dummy-data/demo.yml?raw";
 import { base, open, toggleGroup } from "./helpers.js";
 
-const byName = (a, b) => a.name.localeCompare(b.name);
 const groups = parse(demo).services;
 const names = groups.map((group) => group.name);
 const title = (item) =>
@@ -11,13 +10,10 @@ const title = (item) =>
 const startOpen = groups.filter((group) => group.collapsed === false);
 const start = groups
   .flatMap((group) =>
-    startOpen.includes(group)
-      ? group.items.map((item) => ({ name: title(item), pin: false }))
-      : group.items
-          .filter((item) => item.pinned)
-          .map((item) => ({ name: title(item), pin: true })),
+    group.items.filter((item) => startOpen.includes(group) || item.pinned),
   )
-  .sort(byName);
+  .map(title)
+  .sort();
 
 const allCards = () => [...document.querySelectorAll(".card")];
 const replaced = (cards) => cards.filter((card) => !card.isConnected).length;
@@ -31,11 +27,8 @@ describe("collapsible page", () => {
     page.evaluate(() =>
       [...document.querySelectorAll(".card")]
         .filter((card) => card.checkVisibility())
-        .map((card) => ({
-          name: card.querySelector(".title").textContent.trim(),
-          pin: !!card.querySelector(".card-pin"),
-        }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .map((card) => card.querySelector(".title").textContent.trim())
+        .sort(),
     );
 
   const stacks = () =>
@@ -62,7 +55,7 @@ describe("collapsible page", () => {
       );
     }, group);
 
-  it("opens the groups that set collapsed: false, and collapses the others to their pinned cards, a thumbtack on each", async () => {
+  it("opens the groups that set collapsed: false, and collapses the others to their pinned cards, a pin in each title", async () => {
     expect(startOpen.map(({ name }) => name)).toEqual([
       "Network & security",
       "Infrastructure, storage and virtual machines",
@@ -75,14 +68,16 @@ describe("collapsible page", () => {
           .map((button) => [
             button.getAttribute("aria-label"),
             button.getAttribute("aria-expanded"),
+            !!button.parentElement.querySelector(".group-pin"),
           ])
           .sort(),
       ),
     ).toEqual(
       groups
-        .map(({ name }) => [
-          name,
-          String(startOpen.some((group) => group.name === name)),
+        .map((group) => [
+          group.name,
+          String(startOpen.includes(group)),
+          !startOpen.includes(group) && group.items.some((item) => item.pinned),
         ])
         .sort(),
     );
@@ -123,6 +118,51 @@ describe("collapsible page", () => {
 
     expect(await stacks()).toEqual(packed);
     expect(await cards.evaluate(replaced)).toBe(0);
+  });
+
+  it("cuts each card and its shadow to the height it has reached midway", async () => {
+    const midway = await page.evaluate(async () => {
+      const button = document.querySelector(
+        '.group-toggle[aria-label="Productivity"]',
+      );
+      const column = button.closest(".column");
+      const height = (element) => element.getBoundingClientRect().height;
+      const shadow = (element) => getComputedStyle(element).boxShadow;
+      button.click();
+      await new Promise(requestAnimationFrame);
+      const animations = column
+        .getAnimations({ subtree: true })
+        .filter((animation) =>
+          Number.isFinite(animation.effect.getComputedTiming().endTime),
+        );
+      animations.forEach((animation) => {
+        animation.pause();
+        animation.currentTime = 100;
+      });
+      const cards = [...column.querySelectorAll(".card")];
+      const roots = cards.map((card) => card.parentElement.parentElement);
+      const state = {
+        folding: roots.every((root) => height(root) < 85),
+        cut: cards.every(
+          (card, index) => height(card.parentElement) === height(roots[index]),
+        ),
+        end: height(cards.at(-1)) === height(roots.at(-1)),
+        shadows: cards.every(
+          (card, index) =>
+            shadow(card) === "none" && shadow(roots[index]) !== "none",
+        ),
+      };
+      animations.forEach((animation) => animation.finish());
+      return state;
+    });
+    await toggleGroup(page, "Productivity");
+
+    expect(midway).toEqual({
+      folding: true,
+      cut: true,
+      end: true,
+      shadows: true,
+    });
   });
 
   it("remembers an expanded group after a reload, until it collapses again", async () => {
@@ -209,7 +249,7 @@ describe("collapsible page", () => {
     const cards = await page.evaluateHandle(allCards);
 
     await page.fill("#search", "glances");
-    await expect.poll(shown).toEqual([{ name: "Glances", pin: false }]);
+    await expect.poll(shown).toEqual(["Glances"]);
     expect(await page.locator(".group-toggle").count()).toBe(0);
 
     await page.fill("#search", "");
