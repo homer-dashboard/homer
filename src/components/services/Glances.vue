@@ -22,6 +22,7 @@ export default {
   data: () => ({
     stats: [],
     serverError: null,
+    apiVersion: null,
   }),
   computed: {
     badges() {
@@ -31,7 +32,7 @@ export default {
   methods: {
     fetchData: function () {
       return this.load(
-        this.fetch(`/api/4/quicklook`).then((response) => {
+        this.quicklook().then((response) => {
           this.stats["load"] = {
             value: response.load,
             label: "System load",
@@ -54,6 +55,18 @@ export default {
           };
         }),
       );
+    },
+    quicklook: async function () {
+      this.apiVersion ??=
+        parseInt(this.item.apiVersion, 10) ||
+        (await this.fetch("/status").catch(() => null))?.version ||
+        4;
+      return this.fetch(`/api/${this.apiVersion}/quicklook`).catch((error) => {
+        if (error.cause?.status === 404) {
+          this.apiVersion = null;
+        }
+        throw error;
+      });
     },
     displayPercent,
   },
