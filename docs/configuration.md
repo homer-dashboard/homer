@@ -180,7 +180,7 @@ services:
         tag: "app"
         keywords: "self hosted reddit" # optional keyword used for searching purpose
         url: "https://www.reddit.com/r/selfhosted/"
-        # or just a port, see "Addresses relative to Homer" below:
+        # or just a port or a path, see "Addresses relative to Homer" below:
         # url: ":9000"
         target: "_blank" # optional html tag target attribute
         # Optional shortcut links, shown as small pills along the bottom of the card.
