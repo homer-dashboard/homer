@@ -56,6 +56,12 @@ beforeEach(() => {
     "matchMedia",
     vi.fn((query) => (query.startsWith("screen") ? screen : { matches: true })),
   );
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+    },
+  );
   vi.spyOn(console, "info").mockImplementation(() => {});
   vi.spyOn(console, "log").mockImplementation(() => {});
 });

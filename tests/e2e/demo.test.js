@@ -308,17 +308,22 @@ describe("demo page on a phone", () => {
     ).toEqual({ navbar: "none", main: "none" });
   });
 
-  it("keeps the last card clear of the footer", async () => {
-    expect(
-      await page.evaluate(() => {
+  it("keeps the last card clear of the footer, however tall", async () => {
+    const gap = () =>
+      page.evaluate(() => {
         window.scrollTo(0, document.documentElement.scrollHeight);
         const cards = [...document.querySelectorAll(".card")];
         return (
           document.querySelector("footer").getBoundingClientRect().top -
           Math.max(...cards.map((card) => card.getBoundingClientRect().bottom))
         );
-      }),
-    ).toBeGreaterThanOrEqual(0);
+      });
+
+    expect(await gap()).toBeGreaterThanOrEqual(0);
+    await page.evaluate(() =>
+      document.querySelector("footer").append("A longer footer. ".repeat(20)),
+    );
+    await expect.poll(gap).toBeGreaterThanOrEqual(0);
   });
 });
 
