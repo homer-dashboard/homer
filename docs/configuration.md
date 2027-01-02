@@ -43,6 +43,8 @@ navbar: true # Set to false to hide the navbar
 # hotkey:
 #   search: "Shift"
 footer: '<p>Created with <span class="has-text-danger">❤️</span> with <a href="https://bulma.io/">bulma</a>, <a href="https://vuejs.org/">vuejs</a> & <a href="https://fontawesome.com/">font awesome</a> // Fork me on <a href="https://github.com/homer-dashboard/homer"><i class="fab fa-github-alt"></i></a></p>' # set false if you want to hide it.
+# Optional: the homer-version tag shows Homer's version.
+# footer: '<p>Homer v<homer-version></homer-version></p>'
 
 columns: "3" # "auto" or number (must be a factor of 12: 1, 2, 3, 4, 6, 12)
 packedColumns: auto # true stacks the groups in columns instead of rows, so short groups leave no gaps, false keeps them in rows, and auto, the default, stacks them only on a page with a collapsible group. Needs the columns layout and a number of columns, not "auto"

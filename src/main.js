@@ -11,4 +11,13 @@ app
     return h("style", {}, context.slots);
   });
 
+customElements.define(
+  "homer-version",
+  class extends HTMLElement {
+    connectedCallback() {
+      this.textContent = __APP_VERSION__;
+    }
+  },
+);
+
 app.mount("#app-mount");

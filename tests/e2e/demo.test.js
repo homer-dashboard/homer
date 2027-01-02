@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import demo from "../../dummy-data/demo.yml?raw";
 import bookmarks from "../../dummy-data/linkding/api/bookmarks/index.html?raw";
+import { version } from "../../package.json";
 import { PHONE, base, headerValues, open, serve } from "./helpers.js";
 
 const items = parse(demo).services.flatMap((group) => group.items);
@@ -114,7 +115,7 @@ describe("demo page", () => {
     ).toEqual({
       title: "Homer demo",
       logo: true,
-      footer: "Homer demo: every card runs on mock data.",
+      footer: `Homer v${version} demo: every card runs on mock data.`,
       links: [
         "Default",
         "Packed",

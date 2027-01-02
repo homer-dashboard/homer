@@ -3,7 +3,7 @@ title: "Homer demo"
 subtitle: "Every smart card, on mock data"
 documentTitle: "Homer demo"
 logo: "logo.png"
-footer: '<p>Homer demo: every card runs on <a href="https://github.com/homer-dashboard/homer/tree/main/dummy-data">mock data</a>.</p>'
+footer: '<p>Homer v<homer-version></homer-version> demo: every card runs on <a href="https://github.com/homer-dashboard/homer/tree/main/dummy-data">mock data</a>.</p>'
 columns: "3"
 collapsible: false
 
