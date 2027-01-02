@@ -11,7 +11,7 @@ describe("walkxcode page", () => {
   );
   afterAll(() => page?.close());
 
-  it("uses the walkxcode theme in light mode, even on a dark system", async () => {
+  it("uses the walkxcode theme in light mode, even on a dark system, with the demo's links", async () => {
     expect(
       await page.evaluate(() => {
         const app = document.querySelector("#app");
@@ -32,7 +32,15 @@ describe("walkxcode page", () => {
       walkxcode: true,
       light: true,
       image: expect.stringContaining("wallpaper-light.webp"),
-      links: ["Home", "Features", "Minimal", "Public demo", "Homer on GitHub"],
+      links: [
+        "Default",
+        "Packed",
+        "Collapsible",
+        "Features",
+        "Walkxcode",
+        "Minimal",
+        "Public demo",
+      ],
     });
   });
 

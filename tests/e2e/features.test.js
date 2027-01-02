@@ -17,7 +17,7 @@ describe("features page", () => {
     ).toEqual(["external-config"]);
   });
 
-  it("applies the page's defaults, links and message", async () => {
+  it("applies the page's defaults and message, keeping the demo's links", async () => {
     expect(
       await page.evaluate(() => {
         const app = document.querySelector("#app");
@@ -42,7 +42,15 @@ describe("features page", () => {
       dark: true,
       iconWidth: true,
       list: true,
-      links: ["Home", "Minimal"],
+      links: [
+        "Default",
+        "Packed",
+        "Collapsible",
+        "Features",
+        "Walkxcode",
+        "Minimal",
+        "Public demo",
+      ],
       message: "Static message",
       messageStyle: true,
     });
@@ -249,10 +257,10 @@ describe("features page", () => {
 
     expect(await looks()).toEqual(DARK);
     await toggle();
-    expect(await looks()).toEqual(LIGHT);
+    await expect.poll(looks).toEqual(LIGHT);
     await toggle();
     await toggle();
-    expect(await looks()).toEqual(DARK);
+    await expect.poll(looks).toEqual(DARK);
     await page.waitForFunction(() => document.getAnimations().length === 0);
   });
 
@@ -271,6 +279,28 @@ describe("features page", () => {
         };
       }),
     ).toEqual({ theme: "theme-classic", readable: true });
+  });
+
+  it("draws the focused search in the theme's colours", async () => {
+    await page.focus("#search");
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    expect(
+      await page.evaluate(() => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--text)";
+        probe.style.backgroundColor = "var(--background)";
+        document.querySelector("#app").append(probe);
+        const theme = getComputedStyle(probe);
+        const search = getComputedStyle(document.querySelector("#search"));
+        const colours = [
+          search.color === theme.color,
+          search.backgroundColor === theme.backgroundColor,
+        ];
+        probe.remove();
+        return colours;
+      }),
+    ).toEqual([true, true]);
+    await page.evaluate(() => document.activeElement.blur());
   });
 
   it("applies smart card options: headers, credentials and hide", async () => {
@@ -364,15 +394,115 @@ describe("features page", () => {
     expect(pings).toBe(0);
   });
 
+  it("asks for a value before opening a quick link, and puts it in the url", async () => {
+    const context = page.context();
+    await context.route("https://github.com/**", (route) =>
+      route.fulfill({ body: "" }),
+    );
+    const pill = page.locator(".quicklinks button", {
+      hasText: "Search",
+    });
+    const dialog = () =>
+      page.evaluate(() => {
+        const dialog = document.querySelector("#app > dialog[open]");
+        return {
+          title: dialog?.querySelector(".modal-card-title").textContent,
+          label: dialog?.querySelector(".label").textContent,
+          button: dialog?.querySelector("[type=submit]").textContent.trim(),
+          focus: document.activeElement.matches("[aria-haspopup]")
+            ? "quick link"
+            : document.activeElement.tagName,
+          search: document.querySelector("#search").value,
+        };
+      });
+    const closed = () =>
+      page.waitForFunction(() => !document.querySelector("dialog"));
+
+    await page.fill("#search", "ask before");
+    await pill.dblclick();
+    await page.keyboard.type("   ");
+    await page.keyboard.press("Enter");
+    expect(await dialog()).toEqual({
+      title: "Ask before opening",
+      label: "Search the issues for",
+      button: "Search",
+      focus: "INPUT",
+      search: "ask before",
+    });
+
+    await page.keyboard.press("Escape");
+    await closed();
+    expect(await dialog()).toMatchObject({
+      focus: "quick link",
+      search: "ask before",
+    });
+
+    await pill.click();
+    const field = await page.locator("dialog[open] input").boundingBox();
+    await page.mouse.move(field.x + 10, field.y + field.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(5, 5, { steps: 5 });
+    await page.mouse.up();
+    expect((await dialog()).title).toBe("Ask before opening");
+    await page.mouse.click(5, 5);
+    await closed();
+
+    await pill.click();
+    await page.keyboard.type("Pinned cards");
+    await page.click("dialog[open] .delete");
+    await closed();
+
+    await pill.click();
+    await page.keyboard.type("  Pinned cards / search  ");
+    const [popup] = await Promise.all([
+      context.waitForEvent("page"),
+      page.keyboard.press("Enter"),
+    ]);
+    await popup.waitForLoadState();
+    await closed();
+
+    expect(popup.url()).toBe(
+      "https://github.com/homer-dashboard/homer/issues?q=Pinned%20cards%20%2F%20search",
+    );
+    expect(await popup.evaluate(() => document.referrer)).toBe("");
+    expect((await dialog()).focus).toBe("quick link");
+    await popup.close();
+    expect(context.pages()).toEqual([page]);
+    await context.unrouteAll();
+    await page.keyboard.press("Escape");
+  });
+
+  it("puts the value in the url as typed when encode is false", async () => {
+    const context = page.context();
+    await context.route("https://github.com/**", (route) =>
+      route.fulfill({ body: "" }),
+    );
+
+    await page.locator(".quicklinks button", { hasText: "Open" }).click();
+    await page.keyboard.type("search?q=$&type=code");
+    const [popup] = await Promise.all([
+      context.waitForEvent("page"),
+      page.keyboard.press("Enter"),
+    ]);
+    await popup.waitForLoadState();
+    await page.waitForFunction(() => !document.querySelector("dialog"));
+
+    expect(popup.url()).toBe(
+      "https://github.com/homer-dashboard/homer/search?q=$&type=code",
+    );
+    await popup.close();
+    await context.unrouteAll();
+  });
+
   it("focuses search on the hotkey and finds cards by keyword, in their groups", async () => {
     await page.evaluate(() => document.activeElement?.blur());
     await page.keyboard.press("Shift");
     await page.waitForFunction(() => document.activeElement?.id === "search");
     await page.keyboard.type("reddit");
     const found = await page.waitForFunction(() => {
-      const shown = [
-        ...document.querySelectorAll(".group-title, .card .title"),
-      ].map((title) => title.textContent.trim());
+      const shown = [...document.querySelectorAll(".group-title, .card .title")]
+        .filter((title) => title.checkVisibility())
+        .map((title) => title.textContent.trim());
       return !shown.includes("Styled card") && shown;
     });
 

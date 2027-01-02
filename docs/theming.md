@@ -23,9 +23,9 @@ Default colors and background can be customized for each theme variant (light an
 | `highlight-primary`   | `--highlight-primary`   | header background, group title icons                                                                            |
 | `highlight-secondary` | `--highlight-secondary` | navbar background, default tag color                                                                            |
 | `highlight-hover`     | `--highlight-hover`     | navbar links hover, search input background                                                                     |
-| `background`          | `--background`          | page background color                                                                                           |
+| `background`          | `--background`          | page background color, focused search input background                                                          |
 | `card-background`     | `--card-background`     | service card background color                                                                                   |
-| `text`                | `--text`                | main text color                                                                                                 |
+| `text`                | `--text`                | main text color, focused search input text                                                                      |
 | `text-header`         | `--text-header`         | header text color                                                                                               |
 | `text-title`          | `--text-title`          | service card title color                                                                                        |
 | `text-subtitle`       | `--text-subtitle`       | service card subtitle color                                                                                     |

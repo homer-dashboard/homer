@@ -20,6 +20,8 @@ const BEAT_STATE = {
   3: "maintenance",
 };
 
+const heartbeats = new Map();
+
 export default {
   name: "UptimeKuma",
   mixins: [service],
@@ -145,10 +147,14 @@ export default {
   methods: {
     fetchData: function () {
       const now = Date.now();
+      const path = `/api/status-page/heartbeat/${this.slug}`;
+      const key = `${this.endpoint}${path}`;
+      if (!heartbeats.has(key)) {
+        heartbeats.set(key, this.fetch(`${path}?cachebust=${now}`));
+        setTimeout(() => heartbeats.delete(key));
+      }
       const requests = [
-        this.fetch(
-          `/api/status-page/heartbeat/${this.slug}?cachebust=${now}`,
-        ).then((heartbeat) => {
+        heartbeats.get(key).then((heartbeat) => {
           this.heartbeat = heartbeat;
           if (
             this.item.monitorId &&

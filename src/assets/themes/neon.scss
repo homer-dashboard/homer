@@ -90,11 +90,12 @@
     }
   }
 
-  .tag {
+  .tag:not([class*="is-"]) {
     color: var(--highlight-variant-inverted);
   }
 
-  .card {
+  .card,
+  .modal-card {
     box-shadow: 0px 10px 15px -3px rgba(0, 0, 0, 0.1);
     border: 1px solid hsl(221, 14%, 24%);
     border-radius: var(--border-radius);
@@ -107,6 +108,13 @@
 
   .layout-vertical .card {
     margin-bottom: 0.75em;
+  }
+
+  .layout-vertical
+    .group-stack
+    > .column
+    + .column:is(.has-title-space, :has(> .group-title)) {
+    padding-top: calc(0.75rem + 2px + 0.75em);
   }
 
   .message-body {

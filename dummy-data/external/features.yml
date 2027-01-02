@@ -27,14 +27,6 @@ message:
   icon: "fas fa-circle-info"
   content: "This page is loaded through <code>externalConfig</code>, and its search hotkey is <kbd>Shift</kbd>."
 
-links:
-  - name: "Home"
-    icon: "fas fa-house"
-    url: "#"
-  - name: "Minimal"
-    icon: "fas fa-eye-slash"
-    url: "#minimal"
-
 services:
   - name: "Cards and links"
     icon: "fa-solid fa-link"
@@ -77,6 +69,24 @@ services:
           - name: "🚀 Releases"
             url: "https://github.com/homer-dashboard/homer/releases"
             target: "_blank"
+      - name: "Ask before opening"
+        icon: "fas fa-circle-question"
+        subtitle: "Quick links that ask for a search term or a path"
+        url: "https://github.com/homer-dashboard/homer"
+        target: "_blank"
+        quick:
+          - name: "Search"
+            icon: "fas fa-magnifying-glass"
+            url: "https://github.com/homer-dashboard/homer/issues?q={input}"
+            prompt: "Search the issues for"
+            target: "_blank"
+          - name: "Open"
+            icon: "fas fa-folder-open"
+            url: "https://github.com/homer-dashboard/homer/{input}"
+            prompt:
+              label: "Path in the repository"
+              encode: false
+            target: "_blank"
       - name: "Styled card"
         icon: "fas fa-palette"
         subtitle: "Background per theme and a class"
@@ -92,10 +102,6 @@ services:
       - name: "No link"
         icon: "fas fa-unlink"
         subtitle: "A card without a url"
-      - name: "Go to the minimal page"
-        icon: "fas fa-eye-slash"
-        subtitle: "Links to #minimal"
-        url: "#minimal"
       - name: "Copy to clipboard"
         type: "CopyToClipboard"
         icon: "fas fa-copy"

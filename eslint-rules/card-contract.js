@@ -74,15 +74,6 @@ function slotName(node) {
   return null;
 }
 
-function* elements(node) {
-  for (const child of node.children ?? []) {
-    if (child.type === "VElement") {
-      yield child;
-      yield* elements(child);
-    }
-  }
-}
-
 function keyName(property) {
   if (property.type !== "Property") {
     return null;
@@ -374,8 +365,8 @@ export default {
               continue;
             }
 
-            for (const node of elements(root)) {
-              const name = slotName(node);
+            for (const node of root.children) {
+              const name = node.type === "VElement" && slotName(node);
               if (name && !SLOTS.includes(name)) {
                 context.report({
                   node,

@@ -7,6 +7,9 @@ import { PHONE, base, headerValues, open, serve } from "./helpers.js";
 const items = parse(demo).services.flatMap((group) => group.items);
 const cardCount = items.length - 1 + JSON.parse(bookmarks).results.length;
 
+const allCards = () => [...document.querySelectorAll(".card")];
+const replaced = (cards) => cards.filter((card) => !card.isConnected).length;
+
 const SANITIZED =
   "XSS protection removed potentially unsafe HTML from the message at /dummy-data/message/motd";
 
@@ -45,6 +48,57 @@ describe("demo page", () => {
     });
   });
 
+  it("rings the whole logo when Tab reaches its link", async () => {
+    await page.focus(".navbar-start a");
+    await page.keyboard.press("Shift+Tab");
+
+    expect(
+      await page.evaluate(() => {
+        const link = document.activeElement;
+        return [
+          link.matches(".logo a"),
+          getComputedStyle(link).outlineStyle,
+          getComputedStyle(link.querySelector("img")).outlineStyle,
+        ];
+      }),
+    ).toEqual([true, "none", "solid"]);
+  });
+
+  it("reaches the theme and layout toggles with Tab, which keep the focus", async () => {
+    const focused = () =>
+      page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+    await page.focus("#search");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => !document.querySelector(".layout-vertical"),
+    );
+    const layout = await focused();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() =>
+      document.querySelector(".layout-vertical"),
+    );
+    await page.keyboard.press("Shift+Tab");
+    for (let press = 0; press < 3; press++) {
+      await page.keyboard.press("Enter");
+    }
+    await page.waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation.playState === "running" &&
+              animation.effect.getTiming().iterations !== Infinity,
+          ),
+    );
+
+    expect([layout, await focused()]).toEqual([
+      "Toggle layout",
+      "Toggle dark mode",
+    ]);
+  });
+
   it("renders the page configuration", async () => {
     expect(
       await page.evaluate(() => ({
@@ -62,14 +116,26 @@ describe("demo page", () => {
       logo: true,
       footer: "Homer demo: every card runs on mock data.",
       links: [
+        "Default",
+        "Packed",
+        "Collapsible",
         "Features",
-        "Minimal",
         "Walkxcode",
+        "Minimal",
         "Public demo",
-        "Homer on GitHub (_blank)",
       ],
       columns: true,
     });
+  });
+
+  it("leaves its groups open, showing no chevron or thumbtack", async () => {
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelectorAll(".group-toggle, .card-pin, .is-foldable")
+            .length,
+      ),
+    ).toBe(0);
   });
 
   it("maps and sanitizes the remote message", async () => {
@@ -90,12 +156,13 @@ describe("demo page", () => {
     ).toEqual(["message"]);
   });
 
-  it("keeps the columns layout and the groups while searching", async () => {
+  it("keeps the columns layout, the groups and the cards while searching", async () => {
+    const cards = await page.evaluateHandle(allCards);
     await page.fill("#search", "home");
     const found = await page.waitForFunction(() => {
-      const groups = [...document.querySelectorAll(".group-title")].map(
-        (title) => title.textContent.trim(),
-      );
+      const groups = [...document.querySelectorAll(".group-title")]
+        .filter((title) => title.checkVisibility())
+        .map((title) => title.textContent.trim());
       return (
         groups.length < 4 && {
           groups,
@@ -104,11 +171,31 @@ describe("demo page", () => {
       );
     });
     await page.fill("#search", "");
+    await page.waitForFunction(
+      () => !document.querySelector(".columns .is-hidden"),
+    );
 
     expect(await found.jsonValue()).toEqual({
       groups: ["home", "Network & security", "Home"],
       columns: true,
     });
+    expect(await cards.evaluate(replaced)).toBe(0);
+  });
+
+  it("switches the layout and back without reloading the cards", async () => {
+    const cards = await page.evaluateHandle(allCards);
+    await page.click(".navbar-item:has(.fa-list)");
+    await page.waitForFunction(
+      () => !document.querySelector(".layout-vertical"),
+    );
+    const list = await cards.evaluate(replaced);
+    await page.click(".navbar-item:has(.fa-columns)");
+    await page.waitForFunction(() =>
+      document.querySelector(".layout-vertical"),
+    );
+
+    expect(list).toBe(0);
+    expect(await cards.evaluate(replaced)).toBe(0);
   });
 
   it("logs nothing but the sanitizer warning", () => {
@@ -146,6 +233,25 @@ describe("demo page on a phone", () => {
     });
   });
 
+  it("opens the navbar links from the keyboard", async () => {
+    const shown = () =>
+      page.$$eval(".navbar-start a", (links) =>
+        links.some((link) => link.checkVisibility()),
+      );
+    await page.focus(".navbar-brand a");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    const first = await page.evaluate(
+      () =>
+        document.activeElement === document.querySelector(".navbar-start a"),
+    );
+    await page.focus(".navbar-brand a");
+    await page.keyboard.press("Enter");
+    await expect.poll(shown).toBe(false);
+
+    expect(first).toBe(true);
+  });
+
   it("ends cut card text with an ellipsis", async () => {
     expect(
       await page.evaluate(() =>
@@ -169,7 +275,7 @@ describe("demo page on a phone", () => {
     ).toEqual([]);
   });
 
-  it("opens the navbar links from the menu button", async () => {
+  it("opens and closes the navbar links from the menu button", async () => {
     const links = () =>
       page.$$eval(".navbar-start a", (elements) =>
         elements
@@ -182,12 +288,24 @@ describe("demo page on a phone", () => {
     await expect
       .poll(links)
       .toEqual([
+        "Default",
+        "Packed",
+        "Collapsible",
         "Features",
-        "Minimal",
         "Walkxcode",
+        "Minimal",
         "Public demo",
-        "Homer on GitHub",
       ]);
+    await page.tap(".navbar-brand a");
+    await expect.poll(links).toEqual([]);
+    expect(
+      await page.evaluate(() => ({
+        navbar: getComputedStyle(document.querySelector(".container-fluid"))
+          .clipPath,
+        main: getComputedStyle(document.querySelector("#main-section"))
+          .transform,
+      })),
+    ).toEqual({ navbar: "none", main: "none" });
   });
 
   it("keeps the last card clear of the footer", async () => {

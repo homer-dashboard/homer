@@ -27,6 +27,9 @@ export default {
   emits: ["search-open", "search-cancel", "input"],
   mounted() {
     this._keyListener = function (event) {
+      if (document.querySelector(":modal")) {
+        return;
+      }
       if (!this.hasFocus() && event.key === this.hotkey) {
         event.preventDefault();
         this.focus();

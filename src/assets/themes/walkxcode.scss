@@ -34,6 +34,7 @@
 // theme
 .theme-walkxcode {
   --border-radius: 1rem;
+  --card-radius: var(--border-radius);
 
   #bighead {
     .first-line,
@@ -59,27 +60,7 @@
     font-weight: 500;
   }
 
-  .card {
-    border-radius: var(--border-radius);
-  }
-
-  .layout-vertical {
-    .card {
-      border-radius: 0;
-    }
-
-    .column > div:first-of-type .card {
-      border-top-left-radius: var(--border-radius);
-      border-top-right-radius: var(--border-radius);
-    }
-
-    .column > div:last-child .card {
-      border-bottom-left-radius: var(--border-radius);
-      border-bottom-right-radius: var(--border-radius);
-    }
-  }
-
-  .tag {
+  .tag:not([class*="is-"]) {
     color: var(--highlight-variant-inverted);
   }
 }

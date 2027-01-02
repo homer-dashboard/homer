@@ -1,0 +1,104 @@
+.modal {
+  --bulma-modal-background-background-color: rgba(0, 0, 0, 0.4);
+  --bulma-modal-content-width: 26rem;
+  --bulma-modal-card-head-background-color: var(--card-background);
+  --bulma-modal-card-body-background-color: var(--card-background);
+  --bulma-modal-card-foot-background-color: var(--card-background);
+  --bulma-modal-card-head-padding: var(--card-pad);
+  --bulma-modal-card-body-padding: 0 var(--card-pad) var(--card-pad);
+  --bulma-modal-card-head-radius: 0;
+  --bulma-modal-card-foot-radius: 0;
+  --bulma-modal-card-title-color: var(--text-title);
+  --bulma-modal-card-title-size: 1.25rem;
+  --bulma-modal-card-title-line-height: 1.25;
+  --bulma-label-color: var(--text-subtitle);
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  padding: 15vh 0 var(--bulma-modal-content-margin-mobile);
+  border: none;
+  color: inherit;
+  background: none;
+  justify-content: flex-start;
+
+  &[open] {
+    display: flex;
+  }
+
+  &::backdrop {
+    background: none;
+  }
+
+  .modal-card {
+    max-width: min(
+      var(--bulma-modal-content-width),
+      100% - 2 * var(--bulma-modal-content-margin-mobile)
+    );
+    max-height: 100%;
+    border-radius: var(--card-radius);
+    background-color: var(--background);
+    box-shadow: 0 2px 15px 0 var(--card-shadow);
+  }
+
+  .modal-card-head {
+    gap: 0.75rem;
+    box-shadow: none;
+  }
+
+  .modal-card-title {
+    flex-shrink: 1;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+  }
+
+  .modal-card-foot {
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+
+  .label {
+    font-weight: normal;
+  }
+
+  .input {
+    color: var(--text);
+    background-color: var(--background);
+  }
+
+  .button:not([class*="is-"]) {
+    --bulma-control-radius: var(--bulma-radius-rounded);
+    border-color: transparent;
+    color: var(--link);
+    background-color: var(--background);
+
+    &:hover:not(:disabled) {
+      color: var(--link-hover);
+    }
+
+    &:focus-visible {
+      border-color: revert-layer;
+    }
+  }
+
+  .delete {
+    --bulma-delete-color: currentColor;
+    color: var(--link);
+    background-color: var(--background);
+
+    &:hover {
+      color: var(--link-hover);
+    }
+
+    &::before,
+    &::after {
+      forced-color-adjust: preserve-parent-color;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .modal .modal-card {
+    border: 1px solid currentColor;
+  }
+}
