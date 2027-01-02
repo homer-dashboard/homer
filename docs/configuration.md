@@ -39,6 +39,11 @@ logo: "assets/logo.png"
 
 header: true # Set to false to hide the header
 navbar: true # Set to false to hide the navbar
+toggles: true # Set to false to hide the theme and layout toggles, and always use the `defaults` below
+# Optional: or choose which ones to show.
+# toggles:
+#   theme: false
+#   layout: true
 # Optional: Different hotkey for search, defaults to "/"
 # hotkey:
 #   search: "Shift"
@@ -67,7 +72,7 @@ proxy:
 # and takes precedence. Switching back to the default, or the theme to auto, clears that choice.
 defaults:
   layout: columns # Either 'columns', or 'list'
-  colorTheme: auto # One of 'auto', 'light', or 'dark'
+  colorTheme: auto # One of 'auto' (follows the system), 'light', or 'dark'
   iconWidth: auto # Either 'auto', or 'fixed'
   # collapsed: false # Optional: makes every named group collapsible, starting collapsed (true) or expanded (false)
 

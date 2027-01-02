@@ -1,5 +1,6 @@
 <template>
   <a
+    v-show="!locked"
     role="button"
     tabindex="0"
     class="navbar-item"
@@ -20,6 +21,7 @@ export default {
     icon: String,
     iconAlt: String,
     defaultValue: Boolean,
+    locked: Boolean,
   },
   emits: ["updated"],
   data: function () {
@@ -29,25 +31,28 @@ export default {
     };
   },
   watch: {
-    defaultValue: function (value) {
-      if (!(this.name in localStorage)) {
-        this.value = value;
-        this.$emit("updated", value);
+    defaultValue: function () {
+      if (this.locked || !(this.name in localStorage)) {
+        this.restoreValue();
       }
     },
+    locked: "restoreValue",
   },
   created: function () {
     this.secondaryIcon = this.iconAlt || this.icon;
 
-    if (this.name in localStorage) {
-      this.value = JSON.parse(localStorage[this.name]);
-    } else {
-      this.value = this.defaultValue;
-    }
-
-    this.$emit("updated", this.value);
+    this.restoreValue();
   },
   methods: {
+    restoreValue: function () {
+      if (!this.locked && this.name in localStorage) {
+        this.value = JSON.parse(localStorage[this.name]);
+      } else {
+        this.value = this.defaultValue;
+      }
+
+      this.$emit("updated", this.value);
+    },
     toggleSetting: function () {
       this.value = !this.value;
       if (this.value === this.defaultValue) {

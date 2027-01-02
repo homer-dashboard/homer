@@ -36,6 +36,7 @@
       >
         <DarkMode
           :default-value="config.defaults.colorTheme"
+          :locked="isLocked('theme')"
           @updated="switchTheme"
         />
 
@@ -45,6 +46,7 @@
           icon="fa-list"
           icon-alt="fa-columns"
           :default-value="config.defaults.layout == 'columns'"
+          :locked="isLocked('layout')"
           @updated="switchLayout"
         />
 
@@ -218,6 +220,10 @@ export default {
     window.onhashchange = null;
   },
   methods: {
+    isLocked: function (toggle) {
+      const { toggles } = this.config;
+      return (toggles?.[toggle] ?? toggles) === false;
+    },
     searchHotkey() {
       if (this.config.hotkey && this.config.hotkey.search) {
         return this.config.hotkey.search;

@@ -7,6 +7,7 @@ import ServiceGroups from "@/components/ServiceGroups.vue";
 import ServiceGroup from "@/components/ServiceGroup.vue";
 import GroupHeader from "@/components/GroupHeader.vue";
 import SettingToggle from "@/components/SettingToggle.vue";
+import DarkMode from "@/components/DarkMode.vue";
 
 const ROOT = "assets/config.yml";
 const REMOTE = "https://config.example/homer.yml";
@@ -312,6 +313,25 @@ describe("showNavbar", () => {
     const app = await mountApp();
 
     expect(app.vm.showNavbar).toBe(shown);
+  });
+});
+
+describe("toggles", () => {
+  it.each([
+    ["unset", "title: Home\n", false, false],
+    ["blank", "toggles:\n", false, false],
+    ["true", "toggles: true\n", false, false],
+    ["false", "toggles: false\n", true, true],
+    ["theme: false", "toggles: { theme: false }\n", true, false],
+    ["layout: false", "toggles: { layout: false }\n", false, true],
+  ])("with %s", async (_, body, theme, layout) => {
+    serve({ [ROOT]: { body } });
+    const app = await mountApp({
+      Navbar: { template: "<nav><slot /></nav>" },
+    });
+
+    expect(app.findComponent(DarkMode).props("locked")).toBe(theme);
+    expect(app.findComponent(SettingToggle).props("locked")).toBe(layout);
   });
 });
 

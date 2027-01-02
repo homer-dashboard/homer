@@ -518,3 +518,32 @@ describe("features page", () => {
     expect(log).toEqual({ errors: [], warnings: [], failed: [] });
   });
 });
+
+describe("features page, with a layout picked on another page", () => {
+  let page;
+  beforeAll(async () => ({ page } = await open(base)));
+  afterAll(() => page?.close());
+
+  it("hides the layout toggle and keeps its own layout", async () => {
+    const navigate = (hash) =>
+      page.evaluate((hash) => (location.hash = hash), hash);
+    const layout = () =>
+      page.evaluate(() => ({
+        list: !document.querySelector(".layout-vertical"),
+        toggles: [...document.querySelectorAll(".navbar-end [role=button]")]
+          .filter((toggle) => toggle.checkVisibility())
+          .map((toggle) => toggle.getAttribute("aria-label")),
+      }));
+
+    await page.evaluate(() => (localStorage.vlayout = true));
+    await navigate("#features");
+    await expect
+      .poll(layout)
+      .toEqual({ list: true, toggles: ["Toggle dark mode"] });
+
+    await navigate("");
+    await expect
+      .poll(layout)
+      .toEqual({ list: false, toggles: ["Toggle dark mode", "Toggle layout"] });
+  });
+});

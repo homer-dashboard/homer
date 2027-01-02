@@ -6,6 +6,8 @@ logo: ""
 icon: "fas fa-list-check"
 footer: false
 columns: "3"
+toggles:
+  layout: false
 stylesheet:
   - "/dummy-data/demo.css"
 hotkey:

@@ -1,5 +1,6 @@
 <template>
   <a
+    v-show="!locked"
     role="button"
     tabindex="0"
     aria-label="Toggle dark mode"
@@ -21,6 +22,7 @@ export default {
   name: "Darkmode",
   props: {
     defaultValue: String,
+    locked: Boolean,
   },
   emits: ["updated"],
   data: function () {
@@ -33,28 +35,30 @@ export default {
   },
   watch: {
     defaultValue: function () {
-      if (!("overrideDark" in localStorage)) {
-        this.mode = this.defaultMode();
-        this.isDark = this.getIsDark();
-        this.$emit("updated", this.isDark);
+      if (this.locked || !("overrideDark" in localStorage)) {
+        this.restoreMode();
       }
     },
+    locked: "restoreMode",
   },
   created: function () {
     this.faClasses = ["fas fa-adjust", "fas fa-circle", "far fa-circle"];
     this.titles = ["Auto-switch", "Light theme", "Dark theme"];
     this.mode = 0;
-    if ("overrideDark" in localStorage) {
-      // Light theme is 1 and Dark theme is 2
-      this.mode = JSON.parse(localStorage.overrideDark) ? 2 : 1;
-    } else {
-      this.mode = this.defaultMode();
-    }
-    this.isDark = this.getIsDark();
-    this.$emit("updated", this.isDark);
+    this.restoreMode();
     this.watchIsDark();
   },
   methods: {
+    restoreMode: function () {
+      if (!this.locked && "overrideDark" in localStorage) {
+        // Light theme is 1 and Dark theme is 2
+        this.mode = JSON.parse(localStorage.overrideDark) ? 2 : 1;
+      } else {
+        this.mode = this.defaultMode();
+      }
+      this.isDark = this.getIsDark();
+      this.$emit("updated", this.isDark);
+    },
     defaultMode: function () {
       switch (this.defaultValue) {
         case "light":
