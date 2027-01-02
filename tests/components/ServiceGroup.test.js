@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  DOMWrapper,
-  flushPromises,
-  mount,
-  shallowMount,
-} from "@vue/test-utils";
+import { flushPromises, mount, shallowMount } from "@vue/test-utils";
 import ServiceGroup from "@/components/ServiceGroup.vue";
 import Service from "@/components/Service.vue";
 import GroupHeader from "@/components/GroupHeader.vue";
@@ -184,16 +179,6 @@ describe("ServiceGroup collapsing", () => {
   const shown = (wrapper) =>
     roots(wrapper).map((root) => !root.classList.contains("is-hidden"));
 
-  const summary = (wrapper) =>
-    roots(wrapper).map((root) => {
-      const card = new DOMWrapper(root);
-      return {
-        name: card.get(".title").text(),
-        shown: !root.classList.contains("is-hidden"),
-        pinned: card.find(".card-pin").exists(),
-      };
-    });
-
   it.each([
     ["without collapsed", {}, false],
     ["with collapsed: false", { collapsed: false }, true],
@@ -247,14 +232,10 @@ describe("ServiceGroup collapsing", () => {
     expect(header(wrapper).errors).toBe(0);
   });
 
-  it("starts with its cards hidden, pinning the ones that stay", () => {
+  it("starts with its cards hidden, except the pinned ones", () => {
     const wrapper = mountWithCards({ collapsed: true });
 
-    expect(summary(wrapper)).toEqual([
-      { name: "Healthchecks", shown: true, pinned: true },
-      { name: "NetAlertX", shown: false, pinned: false },
-      { name: "Traefik", shown: false, pinned: false },
-    ]);
+    expect(shown(wrapper)).toEqual([true, false, false]);
     expect(fade).not.toHaveBeenCalled();
     expect(fadeOut).not.toHaveBeenCalled();
   });
@@ -357,11 +338,7 @@ describe("ServiceGroup collapsing", () => {
 
     await wrapper.get(".group-toggle").trigger("click");
     await flushPromises();
-    expect(summary(wrapper)).toEqual([
-      { name: "Healthchecks", shown: true, pinned: false },
-      { name: "NetAlertX", shown: true, pinned: false },
-      { name: "Traefik", shown: true, pinned: false },
-    ]);
+    expect(shown(wrapper)).toEqual([true, true, true]);
     expect(open).toHaveBeenCalledExactlyOnceWith(hidden);
     expect(fade.mock.calls).toEqual(
       contents(wrapper)
@@ -443,7 +420,9 @@ describe("ServiceGroup collapsing", () => {
 
   it("stays expanded when expanded again mid-fold, fading back in", async () => {
     const shutting = later();
+    const opening = later();
     shut.mockImplementation(() => shutting.promise);
+    open.mockImplementation(() => opening.promise);
     const wrapper = mountWithCards({ collapsed: false });
     const [, ...hiding] = roots(wrapper);
 
@@ -463,6 +442,10 @@ describe("ServiceGroup collapsing", () => {
         .map((content) => [content]),
     );
     expect(release).not.toHaveBeenCalled();
+
+    opening.resolve();
+    await flushPromises();
+    expect(release).toHaveBeenCalledExactlyOnceWith(hiding);
   });
 
   it("unfolds for a search and folds back when it clears, at once", async () => {

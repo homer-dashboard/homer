@@ -99,12 +99,9 @@ export default {
       );
     },
     folds() {
-      return (this.group.items ?? []).map((item) => {
-        if (item.pinned) {
-          return this.folded ? "pinned" : null;
-        }
-        return this.folded && this.hidden ? null : this.motion;
-      });
+      return (this.group.items ?? []).map((item) =>
+        item.pinned || (this.folded && this.hidden) ? null : this.motion,
+      );
     },
     shown() {
       return !this.filter || this.itemsShown.includes(true);
@@ -236,7 +233,6 @@ export default {
         }
         if (strip) {
           await change(true);
-          release(cards);
         } else {
           await rearrange(() => change(true));
         }
@@ -247,6 +243,7 @@ export default {
         await rearrange(() => change(false));
       }
       if (turn === this.turn) {
+        release(cards);
         this.motion = null;
       }
     },

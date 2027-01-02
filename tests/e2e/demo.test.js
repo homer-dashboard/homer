@@ -128,11 +128,11 @@ describe("demo page", () => {
     });
   });
 
-  it("leaves its groups open, showing no chevron or thumbtack", async () => {
+  it("leaves its groups open, showing no chevron or pin", async () => {
     expect(
       await page.evaluate(
         () =>
-          document.querySelectorAll(".group-toggle, .card-pin, .is-foldable")
+          document.querySelectorAll(".group-toggle, .group-pin, .is-foldable")
             .length,
       ),
     ).toBe(0);

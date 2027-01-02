@@ -20,6 +20,15 @@
           :title="errorLabel"
         ></span>
       </Transition>
+      <Transition name="fade">
+        <i
+          v-if="folded && pinned"
+          class="fa-solid fa-thumbtack group-pin"
+          role="img"
+          aria-label="Showing pinned cards only"
+          title="Showing pinned cards only"
+        ></i>
+      </Transition>
       <button
         type="button"
         class="group-toggle"
@@ -68,6 +77,9 @@ export default {
     return { nameId: useId() };
   },
   computed: {
+    pinned() {
+      return this.group.items?.some((item) => item.pinned);
+    },
     errorLabel() {
       return this.errors === 1
         ? "1 hidden card has an error"
