@@ -78,6 +78,9 @@ theme: default # 'default' or one of the themes available in 'src/assets/themes'
 # Will load custom CSS files. Especially useful for custom icon sets.
 # stylesheet:
 #   - "assets/custom.css"
+# Optional trusted custom JavaScript (a path or list of paths).
+# scripts:
+#   - "assets/custom.js"
 
 # Here is the exhaustive list of customization parameters
 # However all value are optional and will fallback to default if not set.
@@ -235,6 +238,31 @@ If you choose to fetch message information from an endpoint, the output format s
 
 `null` value or missing keys will be ignored and value from the `config.yml` will be used if available.
 Empty values (either in `config.yml` or the endpoint data) will hide the element (ex: set `"title": ""` to hide the title bar).
+
+## Custom JavaScript
+
+Use `scripts` to load custom classic JavaScript files after Vue renders the
+dashboard. A single path or a list is accepted:
+
+```yaml
+scripts:
+  - "assets/custom.js"
+```
+
+Paths resolve relative to the dashboard URL, like stylesheet paths. Files
+execute in the listed order and each resolved URL
+is loaded once per browser page load, including across Homer page changes.
+Scripts inherited from the main config remain active; a secondary page's
+`scripts` replaces the list but cannot undo previously executed code. Reload
+the browser page to apply changes to a loaded script. A failed download is
+reported in the browser console and can be retried on the next config load.
+
+Only configure scripts you trust: they run with the dashboard's permissions.
+They are not sandboxed. The initial dashboard DOM exists when they execute,
+but asynchronous smart cards may still be loading. Scripts that modify groups
+should use event delegation or a `MutationObserver` to handle search, layout
+changes and navigation, which can replace the rendered elements. Do not wait
+for `DOMContentLoaded`, which may already have fired.
 
 ## Connectivity checks
 
