@@ -73,6 +73,7 @@ Available services are located in `src/components/`:
 - [UniFi](#unifi)
 - [Uptime Kuma](#uptime-kuma)
 - [Vaultwarden](#vaultwarden)
+- [Vestigo](#vestigo)
 - [Wallabag](#wallabag)
 - [What's Up Docker](#whats-up-docker)
 
@@ -1211,6 +1212,23 @@ Displays Vaultwarden version and status.
   logo: "assets/tools/sample.png"
   url: https://my-service.url
 ```
+
+## Vestigo
+
+Displays the last game played, the hours played this week and the current streak of days from [Vestigo](https://github.com/cmgfender/playtracker), a self-hosted game tracker, with its online / offline status.
+
+```yaml
+- name: "Vestigo"
+  type: "Vestigo"
+  logo: "assets/tools/sample.png"
+  url: https://my-service.url
+  apikey: "<---insert-api-token-here--->" # Optional: only needed when Vestigo has a password.
+  hide: [] # Optional: badges to hide: "week", "streak".
+```
+
+**API token**: create one in Vestigo under **Settings > TV, calendar & API tokens**. A read-only token is enough.
+
+**CORS**: unless both share an origin, set the `VESTIGO_CORS_ORIGIN` environment variable of Vestigo to the address you open Homer at, such as `http://homer.local:8080`.
 
 ## Wallabag
 
