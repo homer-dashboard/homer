@@ -97,7 +97,7 @@
       </div>
     </section>
 
-    <footer class="footer">
+    <footer v-measure class="footer">
       <div class="container">
         <div
           v-if="config.footer"
@@ -153,6 +153,18 @@ export default {
     DynamicTheme,
     Logo,
     Icon,
+  },
+  directives: {
+    measure: {
+      mounted(footer) {
+        new ResizeObserver(([{ borderBoxSize }]) =>
+          footer.parentElement.style.setProperty(
+            "--footer-height",
+            `${borderBoxSize[0].blockSize}px`,
+          ),
+        ).observe(footer, { box: "border-box" });
+      },
+    },
   },
   provide() {
     return {

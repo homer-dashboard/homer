@@ -268,7 +268,7 @@
     }
 
     #main-section {
-      padding: 0 0 2.5rem 0;
+      padding: 0 0 max(2.5rem, var(--footer-height, 0px)) 0;
 
       h2 {
         padding-bottom: 0px;
