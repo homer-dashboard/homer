@@ -222,7 +222,7 @@ Displays the Docuseal version.
 
 ## Emby / Jellyfin
 
-Displays stats from your Emby or Jellyfin server.
+Displays stats from your Emby or Jellyfin server, with a badge counting the active streams.
 The `libraryType` configuration let you choose which stats to show.
 
 ```yaml
@@ -232,6 +232,7 @@ The `libraryType` configuration let you choose which stats to show.
   url: https://my-service.url
   apikey: "<---insert-api-key-here--->"
   libraryType: "music" # Choose which stats to show. Can be one of: music, series or movies, or a list such as ["movies", "series"].
+  hide: [] # Optional: badges to hide: "streams".
   # legacyAuth: false # (Optional) Force the authorization scheme. Auto-detected from the server version by default.
 ```
 

@@ -1,0 +1,85 @@
+[
+  {
+    "Id": "session-1",
+    "UserId": "user-alice",
+    "UserName": "Alice",
+    "Client": "Emby Web",
+    "DeviceName": "Firefox",
+    "DeviceId": "device-1",
+    "ApplicationVersion": "4.8.8.0",
+    "LastActivityDate": "2026-12-29T12:00:00.0000000Z",
+    "SupportsRemoteControl": false,
+    "PlayState": {
+      "PositionTicks": 20001931,
+      "CanSeek": true,
+      "IsPaused": false,
+      "IsMuted": false,
+      "MediaSourceId": "11",
+      "PlayMethod": "DirectPlay",
+      "RepeatMode": "RepeatNone",
+      "SleepTimerMode": "None",
+      "SubtitleOffset": 0,
+      "Shuffle": false,
+      "PlaybackRate": 1
+    },
+    "NowPlayingItem": {
+      "Name": "01 Test Song",
+      "Id": "101",
+      "Type": "Audio",
+      "MediaType": "Audio"
+    }
+  },
+  {
+    "Id": "session-2",
+    "UserId": "user-bob",
+    "UserName": "Bob",
+    "Client": "Emby for Android",
+    "DeviceName": "Pixel 9",
+    "DeviceId": "device-2",
+    "ApplicationVersion": "4.8.8.0",
+    "LastActivityDate": "2026-12-29T12:00:00.0000000Z",
+    "SupportsRemoteControl": false,
+    "PlayState": {
+      "PositionTicks": 10007564,
+      "CanSeek": true,
+      "IsPaused": false,
+      "IsMuted": false,
+      "MediaSourceId": "8",
+      "PlayMethod": "DirectPlay",
+      "RepeatMode": "RepeatNone",
+      "SleepTimerMode": "None",
+      "SubtitleOffset": 0,
+      "Shuffle": false,
+      "PlaybackRate": 1
+    },
+    "NowPlayingItem": {
+      "Name": "Test Movie",
+      "Id": "102",
+      "Type": "Movie",
+      "MediaType": "Video",
+      "RunTimeTicks": 600000000,
+      "ProductionYear": 2020
+    }
+  },
+  {
+    "Id": "session-3",
+    "UserId": "user-alice",
+    "UserName": "Alice",
+    "Client": "Emby for Android",
+    "DeviceName": "Tablet",
+    "DeviceId": "device-3",
+    "ApplicationVersion": "4.8.8.0",
+    "LastActivityDate": "2026-12-29T12:00:00.0000000Z",
+    "SupportsRemoteControl": false,
+    "PlayState": {
+      "CanSeek": false,
+      "IsPaused": false,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "SleepTimerMode": "None",
+      "SubtitleOffset": 0,
+      "Shuffle": false,
+      "PlaybackRate": 1
+    }
+  }
+]

@@ -1,5 +1,10 @@
 <template>
-  <Generic :item="item" :subtitle="embyCount" :status="reachabilityStatus()" />
+  <Generic
+    :item="item"
+    :subtitle="embyCount"
+    :status="reachabilityStatus()"
+    :badges="badges"
+  />
 </template>
 
 <script>
@@ -19,9 +24,20 @@ export default {
   mixins: [service],
   data: () => ({
     counts: null,
+    streams: null,
     serverError: null,
   }),
   computed: {
+    badges() {
+      return [
+        {
+          key: "streams",
+          label: "Active streams",
+          value: this.serverError ? null : this.streams,
+          tone: "info",
+        },
+      ];
+    },
     libraryTypes: function () {
       return [].concat(this.item.libraryType ?? []);
     },
@@ -46,14 +62,28 @@ export default {
           if (!info?.Id) {
             throw new Error("Unexpected answer from /System/info/public");
           }
-          if (this.item.subtitle) {
-            return;
+          const headers = this.authHeaders(info);
+          const requests = [];
+          if (!this.item.subtitle) {
+            requests.push(
+              this.fetch("/items/counts", { headers }).then((counts) => {
+                this.counts = counts;
+              }),
+            );
           }
-          return this.fetch("/items/counts", {
-            headers: this.authHeaders(info),
-          }).then((counts) => {
-            this.counts = counts;
-          });
+          if (this.item.apikey && this.isValueShown("streams")) {
+            requests.push(
+              this.optional(
+                this.fetch("/Sessions", { headers }).then(
+                  (sessions) =>
+                    sessions.filter((session) => session.NowPlayingItem).length,
+                ),
+              ).then((streams) => {
+                this.streams = streams;
+              }),
+            );
+          }
+          return Promise.all(requests);
         }),
       );
     },
