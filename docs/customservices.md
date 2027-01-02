@@ -312,8 +312,11 @@ Displays system metrics (CPU, memory, swap, load) from a Glances server.
   icon: "fa-solid fa-heart-pulse"
   url: https://my-service.url
   stats: [cpu, mem] # Options: load, cpu, mem, swap
+  # apiVersion: 4 # (Optional) Force the API version (4 or 5). Auto-detected from the server by default.
   hide: [] # Optional: badges to hide: "serverError".
 ```
+
+**CORS**: Glances 5 sends no CORS headers by default. Unless Glances shares Homer's origin behind a reverse proxy, add Homer's origin (such as `https://my-homer.url`, without a path) to `cors_origins` in the `[outputs]` section of `glances.conf`, or set it in the `GLANCES_OUTPUTS__CORS_ORIGINS` environment variable.
 
 If you don't already have a glances server up and running, here is a sample Docker compose file to get you started:
 
@@ -326,6 +329,7 @@ services:
     environment:
       - TZ=Europe/Rome
       - GLANCES_OPT=-w
+      - GLANCES_OUTPUTS__CORS_ORIGINS=https://my-homer.url
     ports:
       - 61208:61208
     restart: unless-stopped
