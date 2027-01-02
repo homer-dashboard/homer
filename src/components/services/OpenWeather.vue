@@ -21,6 +21,7 @@
 <script>
 import service from "@/mixins/service.js";
 import { displayTemperature } from "@/utils/format.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 
 const CLOCK_TICK_MS = 15 * 1000;
 
@@ -86,7 +87,7 @@ export default {
 
       let url = `https://api.openweathermap.org/data/2.5/weather?${locationQuery}&appid=${apiKey}&units=${this.item.units}`;
       if (this.item.endpoint) {
-        url = this.item.endpoint;
+        url = resolveUrl(this.item.endpoint);
       }
 
       return this.load(

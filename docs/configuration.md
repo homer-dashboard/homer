@@ -180,6 +180,8 @@ services:
         tag: "app"
         keywords: "self hosted reddit" # optional keyword used for searching purpose
         url: "https://www.reddit.com/r/selfhosted/"
+        # or just a port or a path, see "Addresses relative to Homer" below:
+        # url: ":9000"
         target: "_blank" # optional html tag target attribute
         # Optional shortcut links, shown as small pills along the bottom of the card.
         quick:
@@ -235,6 +237,18 @@ If you choose to fetch message information from an endpoint, the output format s
 
 `null` value or missing keys will be ignored and value from the `config.yml` will be used if available.
 Empty values (either in `config.yml` or the endpoint data) will hide the element (ex: set `"title": ""` to hide the title bar).
+
+## Addresses relative to Homer
+
+Besides a full address, every setting that takes one (`url`, `endpoint`, `logo`...) also accepts just a port or a path. Homer then fills in the hostname or IP address it's opened on, so the same configuration works from all of them:
+
+```yaml
+url: ":9000" # another port: http://192.168.1.10:9000 when Homer is opened on http://192.168.1.10
+url: ":9000/admin" # another port, with a path
+url: "/admin" # a path on Homer's own address, e.g. on the same domain behind a reverse proxy
+```
+
+A port keeps Homer's protocol. If the service uses another one, write its full address.
 
 ## Connectivity checks
 

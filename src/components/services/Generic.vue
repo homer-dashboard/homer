@@ -16,7 +16,7 @@
         >
           <a
             class="card-link"
-            :href="item.url"
+            :href="resolveUrl(item.url)"
             :target="item.target"
             :aria-label="item.url ? item.name : null"
             rel="noreferrer"
@@ -59,7 +59,7 @@
                 class="badge"
                 :class="badge.tone"
                 :title="badge.label"
-                :href="item.url"
+                :href="resolveUrl(item.url)"
                 :target="item.target"
                 tabindex="-1"
                 rel="noreferrer"
@@ -96,7 +96,7 @@
               <a
                 class="tag"
                 :class="item.tagstyle"
-                :href="item.url"
+                :href="resolveUrl(item.url)"
                 :target="item.target"
                 tabindex="-1"
                 aria-hidden="true"
@@ -123,6 +123,7 @@
 <script>
 import { capCount } from "@/utils/format.js";
 import { cancelFadeOut, fade, fadeOut, joined } from "@/utils/motion.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 import Logo from "@/components/Logo.vue";
 import Icon from "@/components/Icon.vue";
 import PromptDialog from "@/components/PromptDialog.vue";
@@ -214,6 +215,7 @@ export default {
     }
   },
   methods: {
+    resolveUrl,
     foldTarget() {
       return joined(this.$refs.card) ? this.$refs.content : this.$refs.root;
     },
@@ -232,14 +234,18 @@ export default {
             "aria-haspopup": "dialog",
             onClick: () => (this.asking = link),
           }
-        : { href: link.url, target: link.target, rel: "noreferrer" };
+        : {
+            href: resolveUrl(link.url),
+            target: link.target,
+            rel: "noreferrer",
+          };
     },
     openWith(value) {
       const { url, target } = this.asking;
       const input =
         this.prompt.encode === false ? value : encodeURIComponent(value);
       Object.assign(document.createElement("a"), {
-        href: url.replaceAll("{input}", () => input),
+        href: resolveUrl(url.replaceAll("{input}", () => input)),
         target: target ?? "",
         rel: "noreferrer",
       }).click();

@@ -14,6 +14,7 @@
 <script>
 import service from "@/mixins/service.js";
 import { displayRate } from "@/utils/format.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 
 // card-contract: off fetch -- XML-RPC on a separate host, which needs its own POST transport
 export default {
@@ -86,7 +87,7 @@ export default {
           `${this.item.username}:${this.item.password}`;
       }
 
-      return fetch(`${this.item.xmlrpc.replace(/\/$/, "")}/RPC2`, {
+      return fetch(`${resolveUrl(this.item.xmlrpc).replace(/\/$/, "")}/RPC2`, {
         method: "POST",
         headers,
         body: `<methodCall><methodName>${methodName}</methodName></methodCall>`,

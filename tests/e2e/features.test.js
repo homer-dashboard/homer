@@ -1,6 +1,87 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { base, headerValues, open } from "./helpers.js";
 
+describe("addresses written as a port", () => {
+  const SERVICE = "http://127.0.0.1:9000";
+  const CONFIG = `
+logo: :9000/logo.svg
+stylesheet: :9000/custom.css
+colors:
+  light: &colors { background-image: ":9000/background.svg" }
+  dark: *colors
+message: { url: ":9000/message" }
+links:
+  - { name: Link, icon: ":9000/icon.svg", url: ":9000/link" }
+services:
+  - items:
+      - name: Card
+        tag: app
+        url: :9000/card
+        quick:
+          - { name: Quick, url: ":9000/quick" }
+          - { name: Ask, url: ":{input}/asked", prompt: Port }
+      - { name: Ping, type: Ping, endpoint: ":9000/ping" }
+      - { name: Weather, type: OpenWeather, endpoint: ":9000/weather" }
+      - { name: rTorrent, type: Rtorrent, url: ":9000/ui", xmlrpc: ":9000" }
+`;
+  let page;
+  const asked = new Set();
+  beforeAll(async () => {
+    ({ page } = await open(`${base}#minimal`));
+    await page.route("**/assets/ports.yml", (route) =>
+      route.fulfill({ body: "externalConfig: :9000/homer.yml" }),
+    );
+    await page.route(`${SERVICE}/**`, (route) => {
+      const path = route.request().url().slice(SERVICE.length);
+      asked.add(path);
+      return route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        body: path === "/homer.yml" ? CONFIG : "{}",
+      });
+    });
+    await page.evaluate(() => (window.location.hash = "ports"));
+  });
+  afterAll(() => page?.close());
+
+  it("reach Homer's hostname from every setting", async () => {
+    await expect
+      .poll(() => [...asked].sort())
+      .toEqual([
+        "/RPC2",
+        "/background.svg",
+        "/custom.css",
+        "/homer.yml",
+        "/icon.svg",
+        "/logo.svg",
+        "/message",
+        "/ping",
+        "/weather",
+      ]);
+    await page.waitForSelector(".badge");
+    expect(
+      await page.$$eval('a[href*=":9000"]', (links) =>
+        links.map((link) => link.href),
+      ),
+    ).toEqual(
+      ["/link", "/card", "/quick", "/card", "/ui", "/ui"].map(
+        (path) => SERVICE + path,
+      ),
+    );
+  });
+
+  it("open from the search and from a quick link asking for the port", async () => {
+    await page.fill("#search", "card");
+    await page.press("#search", "Enter");
+    await page.waitForURL(`${SERVICE}/card`);
+
+    await page.goBack();
+    await page.click(".quicklinks button");
+    await page.keyboard.type("9000");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`${SERVICE}/asked`);
+  });
+});
+
 describe("features page", () => {
   let page, log, requests;
   beforeAll(
@@ -115,6 +196,7 @@ describe("features page", () => {
           background: getComputedStyle(styled).backgroundColor,
           stylesheet: getComputedStyle(styled.querySelector(".title")).color,
           noLink: !card("No link").querySelector("a[href]"),
+          portLink: card("Another port").querySelector("a").href,
           copyButton: !!card("Copy to clipboard").querySelector("button"),
         };
       }),
@@ -126,6 +208,7 @@ describe("features page", () => {
       background: "rgb(91, 63, 140)",
       stylesheet: "rgb(255, 255, 255)",
       noLink: true,
+      portLink: "http://127.0.0.1:443/#minimal",
       copyButton: true,
     });
   });

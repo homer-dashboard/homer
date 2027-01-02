@@ -18,6 +18,7 @@
 
 <script>
 import fetchOptions from "@/utils/fetchOptions.js";
+import resolveUrl from "@/utils/resolveUrl.js";
 import sanitizeHtml from "@/utils/sanitizeHtml.js";
 import { readJsonField, readJsonValue } from "@/utils/json.js";
 import updateScheduler from "@/utils/updateScheduler.js";
@@ -108,7 +109,7 @@ export default {
     downloadMessage: async function (url) {
       try {
         const response = await fetch(
-          url,
+          resolveUrl(url),
           fetchOptions({
             item: this.item,
             init: { headers: { Accept: "application/json" } },

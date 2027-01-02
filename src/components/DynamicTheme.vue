@@ -14,6 +14,8 @@
 </template>
 
 <script>
+import resolveUrl from "@/utils/resolveUrl.js";
+
 export default {
   name: "DynamicTheme",
   props: {
@@ -27,7 +29,7 @@ export default {
         if (!value) {
           value = "initial";
         } else if (themeVars == "background-image") {
-          value = `url(${theme[themeVars]})`;
+          value = `url(${resolveUrl(value)})`;
         }
         vars.push(`--${themeVars}: ${value}`);
       }
